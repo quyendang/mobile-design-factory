@@ -1,0 +1,82 @@
+{
+  "references": [
+    {
+      "id": "watch",
+      "app": "Apple Stocks",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-ie/guide/iphone/iph1ac0b1bc/ios",
+      "screen": "My Symbols",
+      "location": "My Symbols",
+      "pattern": "ranking",
+      "observed": "Nền đen, mã đậm trên tên nhỏ, các hàng có đường phân cách mảnh. Cột số căn phải có ô xanh chứa dấu cộng, đồ thị nhỏ ở giữa.",
+      "reason": "Đặt số có dấu thẳng cột. Bỏ đồ thị vì mẫu không có chuỗi thời gian.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    },
+    {
+      "id": "sheet",
+      "app": "Apple Stocks",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-ie/guide/iphone/iph1ac0b1bc/ios",
+      "screen": "SBUX 10Y",
+      "location": "SBUX 10Y",
+      "pattern": "details",
+      "observed": "Mã SBUX lớn hơn tên công ty trên tấm nền xám đậm. Hàng chọn kỳ ở phía trên đồ thị xanh, các chỉ số nhỏ nằm dưới.",
+      "reason": "Ưu tiên mã và giá trị đang xem. Không tạo dữ liệu lịch sử giả.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    },
+    {
+      "id": "flag",
+      "app": "Apple Reminders",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-euro/guide/iphone/iphe882772ed/27/ios/27",
+      "screen": "Flagged",
+      "location": "Flagged",
+      "pattern": "group by status",
+      "observed": "Tiêu đề cam lớn, ba hàng có vòng tròn bên trái, cờ bên phải. Ngày đỏ đứng cạnh tên nhóm nhỏ màu xám dưới tiêu đề việc.",
+      "reason": "Dùng chữ chỉ trạng thái bên cạnh ngày. Cờ và màu không đủ để thể hiện quá hạn.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    }
+  ],
+  "dna": {
+    "adopt": "Xếp theo độ lớn tuyệt đối, giữ dấu, tách xem chi tiết.",
+    "avoid": "Đồ thị thiếu dữ liệu. Dùng màu làm tín hiệu duy nhất.",
+    "rationale": "Đặt số có dấu thẳng cột. Bỏ đồ thị vì mẫu không có chuỗi thời gian.",
+    "platform": "SwiftUI, cỡ chữ hệ thống",
+    "unknown": "Không suy ra kích thước chữ, chuyển động, hành vi hoặc khả năng truy cập từ ảnh.",
+    "mapping": [
+      {
+        "ref": "watch",
+        "principle": "Đặt số có dấu thẳng cột. Bỏ đồ thị vì mẫu không có chuỗi thời gian.",
+        "native": "List + monospacedDigit"
+      },
+      {
+        "ref": "sheet",
+        "principle": "Ưu tiên mã và giá trị đang xem. Không tạo dữ liệu lịch sử giả.",
+        "native": "NavigationStack"
+      },
+      {
+        "ref": "flag",
+        "principle": "Dùng chữ chỉ trạng thái bên cạnh ngày. Cờ và màu không đủ để thể hiện quá hạn.",
+        "native": "Section"
+      }
+    ]
+  }
+}

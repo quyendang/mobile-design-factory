@@ -1,0 +1,35 @@
+name: MDFLab
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  MDFLab:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [Lab.swift, Resources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.mdf.lab
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+  FlowTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [FlowTests.swift]
+    dependencies:
+      - target: MDFLab
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.mdf.lab.uitests
+        TEST_TARGET_NAME: MDFLab
+schemes:
+  MDFLab:
+    build:
+      targets:
+        MDFLab: all
+    test:
+      targets: [FlowTests]

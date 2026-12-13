@@ -1,0 +1,11 @@
+{
+ "direction":{
+   "hierarchy":"Danh sách việc trễ có hạn riêng từng dòng. Khi mở chi tiết, đưa tên việc và ngày thay thế lên trước nút xác nhận.",
+   "typography":"Material 3 headlineLarge, titleMedium và bodyMedium. Tên việc có thể xuống dòng.",
+   "palette":"Nền sáng ấm, xanh chàm cho lịch mới. Đỏ gạch và nhãn số ngày cho việc quá hạn.",
+   "imagery":"Biểu tượng lịch vẽ bằng nét, số ngày trễ đọc được bằng chữ và thông báo xác nhận riêng.",
+   "motion":"Phản hồi chạm Material và quay lại bằng Back, lưu lựa chọn khi xoay màn hình."
+ },
+ "tokens":{"brand":"Tasks","light":"#4043A2","dark":"#C2BFFF","surface":["#FAF9FE","#15141B"],"ink":["#1B1B24","#F1EFF9"],"secondary":["#515165","#C6C4D5"],"negative":["#A33626","#FFB4A8"],"space":20,"row":10,"radius":20,"reset":"Về danh sách"},
+ "testPath":[0,0]
+}

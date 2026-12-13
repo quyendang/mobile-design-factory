@@ -1,0 +1,82 @@
+{
+  "references": [
+    {
+      "id": "flag",
+      "app": "Apple Reminders",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-euro/guide/iphone/iphe882772ed/27/ios/27",
+      "screen": "Flagged",
+      "location": "Flagged",
+      "pattern": "group by status",
+      "observed": "Tiêu đề cam lớn, ba hàng có vòng tròn bên trái, cờ bên phải. Ngày đỏ đứng cạnh tên nhóm nhỏ màu xám dưới tiêu đề việc.",
+      "reason": "Dùng chữ chỉ trạng thái bên cạnh ngày. Cờ và màu không đủ để thể hiện quá hạn.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    },
+    {
+      "id": "plants",
+      "app": "Apple Reminders",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-euro/guide/iphone/iphec7a1de82/ios",
+      "screen": "Plants to get",
+      "location": "Plants to get",
+      "pattern": "list",
+      "observed": "Tiêu đề xanh lá trên nền trắng. Mỗi mục có một ảnh nhỏ nằm dưới tên, thẳng hàng với phần chữ. Khoảng trống lớn trước nút cộng bên dưới.",
+      "reason": "Đặt ngữ cảnh ở hàng phụ, hạn chế nút khi thao tác chính chỉ là dời lịch.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    },
+    {
+      "id": "watch",
+      "app": "Apple Stocks",
+      "platform": "iOS",
+      "provider": "official",
+      "source": "https://support.apple.com/en-ie/guide/iphone/iph1ac0b1bc/ios",
+      "screen": "My Symbols",
+      "location": "My Symbols",
+      "pattern": "ranking",
+      "observed": "Nền đen, mã đậm trên tên nhỏ, các hàng có đường phân cách mảnh. Cột số căn phải có ô xanh chứa dấu cộng, đồ thị nhỏ ở giữa.",
+      "reason": "Đặt số có dấu thẳng cột. Bỏ đồ thị vì mẫu không có chuỗi thời gian.",
+      "kind": "product",
+      "observedOn": "2026-12-12",
+      "viewed": true,
+      "relevance": 0.85,
+      "restrictions": "Chỉ lưu liên kết và quan sát. Không phân phối ảnh.",
+      "confidence": "Cao về bố cục tĩnh. Chưa kiểm chứng tương tác."
+    }
+  ],
+  "dna": {
+    "adopt": "Đặt hạn và tên cạnh nhau, chỉ cho phép dời việc quá hạn.",
+    "avoid": "Sao chép giao diện iOS hoặc thêm thao tác đánh dấu xong ngoài phạm vi.",
+    "rationale": "Dùng chữ chỉ trạng thái bên cạnh ngày. Cờ và màu không đủ để thể hiện quá hạn.",
+    "platform": "Chỉ dùng cấu trúc thông tin từ iOS, cần kiểm chứng Material trên Android.",
+    "unknown": "Không suy ra kích thước chữ, chuyển động, hành vi hoặc khả năng truy cập từ ảnh.",
+    "mapping": [
+      {
+        "ref": "flag",
+        "principle": "Dùng chữ chỉ trạng thái bên cạnh ngày. Cờ và màu không đủ để thể hiện quá hạn.",
+        "native": "LazyColumn + Text"
+      },
+      {
+        "ref": "plants",
+        "principle": "Đặt ngữ cảnh ở hàng phụ, hạn chế nút khi thao tác chính chỉ là dời lịch.",
+        "native": "ListItem"
+      },
+      {
+        "ref": "watch",
+        "principle": "Đặt số có dấu thẳng cột. Bỏ đồ thị vì mẫu không có chuỗi thời gian.",
+        "native": "Row + Button"
+      }
+    ]
+  }
+}

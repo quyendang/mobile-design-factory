@@ -1,0 +1,149 @@
+"""One route table for the CLI, host and Studio. Adjacent phases share atomic writes."""
+import hashlib
+import json
+import time
+from .design import fields,require,validate_flow,wireframe
+from .storage import get,put,stamp
+
+# The second column is both a completion condition and the next phase's input.
+STAGES=[
+    ("environment","doctor and SQLite available"),("discovery","framework-profile.json"),
+    ("understanding","product-brief.md"),("research","research-plan.json"),
+    ("references","references.json"),("dna","design-dna.json"),
+    ("concepts","concepts.json"),("wireframes","diversity.json"),
+    ("selection","selected concept"),("direction","visual intent"),
+    ("system","tokens.json"),("prototype","native source"),
+    ("render","capture.json and passed journey"),("critique","critique.json"),
+    ("audit","audit.json"),("refine","issues addressed or no fixes required"),
+    ("quality","score >=85 and no hard blockers"),("studio","review available"),
+    ("approval","approval at current revision"),("memory","save or skip"),("handoff","optional export")]
+INDEX=dict(inspected=2,analysis=1,brief=2,research=3,concepts=6,selection=8,direction=9,prototype=10,
+           render=12,critique=13,audit=14,refine=15,review=18,approved=19,done=21)
+COMMAND=dict(inspected=None,analysis="resume",brief="approve brief",research="research",concepts="concepts",
+             selection="approve selection",direction="approve direction",prototype="prototype",
+             render="render",critique="critique",audit="audit",refine="revise",
+             review="approve review",approved="finish",done=None)
+INPUTS={2:["product-brief.md","framework-profile.json","design-constraints.json","research-plan.json"],3:["product-brief.md","screen-inventory.json"],
+        4:["research-plan.json"],6:["references.json","design-dna.json","user-journeys.json","coverage.json","preferences.json"],
+        8:["concepts.json","diversity.json","comparison.json"],9:["direction.json"],10:["concepts.json","design-dna.json","direction.json"],
+        12:["tokens.json","mapping.json","system.json","test-path.json"],13:["capture.json","screen.png","mapping.json","test-path.json","system.json"],
+        14:["capture.json","screen.png","critique.json"],15:["critique.json","audit.json","tokens.json"],
+        18:["audit.json","screen.png","critique.json"],19:["audit.json"]}
+
+
+def digest(s):
+    data=[s["runId"],s["revision"],s.get("selected"),s["artifacts"]]
+    return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
+
+
+def limits(s):
+    o=s["options"]
+    return dict(references=o.get("budget") or (5 if o["mode"]=="quick" else 40),
+                refinements=max(0,o.get("rounds",3)-s.get("rounds",{}).get(s.get("selected"),0)),
+                seconds=max(0,o.get("seconds",1800)-s.get("activeSeconds",0)))
+
+
+def describe(s):
+    phase=s["phase"]
+    idx=INDEX[phase]
+    action=COMMAND[phase]
+    status=s["status"]
+    a=s["artifacts"]
+    if phase=="brief" and "research-plan.json" not in a:
+        action="research"
+    if idx==3 and "research-plan.json" in a:
+        idx,action=4,"references"
+    if idx==8 and s["options"]["mode"]!="guided":
+        action="select"
+    if status in ("paused","cancelled","failed"):
+        action={"paused":"resume","cancelled":"design --new","failed":"retry"}[status]
+    budget=limits(s)
+    blocked=list(s["blockers"])
+    if status in ("pending","blocked") and (not budget["seconds"] or (idx==15 and not budget["refinements"])):
+        blocked.append("budget exhausted")
+        action=None
+    prefix=f"v{s.get('version',0)}-"
+    inputs=[key for key in a if key in INPUTS.get(idx,[]) or
+            (key.startswith(prefix) and key[len(prefix):] in INPUTS.get(idx,[]))]
+    if idx in (13,14,18):
+        inputs.extend(k for k in a if k.startswith(prefix+"step") and k.endswith(("-capture.json","-screen.png")))
+    stages=[]
+    for i,(key,output) in enumerate(STAGES):
+        stage="completed" if i<idx else status if i==idx else "pending"
+        if i==19 and idx==19:
+            stage="optional"
+        if i==20 and not s.get("handoff"):
+            stage="skipped"
+        if i==19 and s.get("memoryDecision")=="skip":
+            stage="skipped"
+        if i==15 and idx>15 and not s.get("rounds",{}).get(s.get("selected")):
+            stage="skipped"
+        if phase=="inspected" and i>2:
+            stage="skipped"
+        stages.append(dict(id=i,name=key,dependsOn=[i-1] if i else [],output=output,status=stage))
+    return dict(next=action,phaseIndex=idx,inputs=inputs,decision=COMMAND[phase] if status=="awaiting_approval" else None,
+                remaining=budget,issues=blocked,stages=stages,checkpoint=digest(s))
+
+
+def check(s):
+    require(limits(s)["seconds"]>0,"active CLI budget exhausted, extend explicitly")
+
+
+def elapsed(s,start):
+    s["activeSeconds"]=round(s.get("activeSeconds",0)+time.monotonic()-start,4)
+
+
+def reset(s,target):
+    """Invalidate only descendants. Previous immutable states remain in events."""
+    require(target in ("research","concepts","selection","prototype","render","critique","audit"),"invalid phase")
+    idx=INDEX[target]
+    require(idx<=INDEX[s["phase"]],"cannot skip prerequisites")
+    if idx<=8:
+        s.pop("refinementBase",None)
+        s["freshTokens"]=True
+        s.pop("selected",None)
+        s.pop("selection",None)
+        s.pop("recommendation",None)
+        s["artifacts"].pop("direction.json",None)
+    if idx<=6:
+        for key in [*map(lambda x:x+".html",s.pop("concepts",[])),"concepts.json","diversity.json","comparison.json"]:
+            s["artifacts"].pop(key,None)
+    if idx==3:
+        for key in ("research-plan.json","references.json","design-dna.json","design-dna.md","coverage.json","preferences.json"):
+            s["artifacts"].pop(key,None)
+    if idx==12 and "v%d-capture.json"%s.get("version",0) in s["artifacts"]:
+        raise ValueError("capture exists, use rerun prototype for a new variant")
+    prefix=f"v{s.get('version',0)}-"
+    if idx>=13:
+        for item in (["critique.json","audit.json"] if idx==13 else ["audit.json"]):
+            s["artifacts"].pop(prefix+item,None)
+    for key in ("score","memoryDecision","handoff"):
+        s.pop(key,None)
+    s.update(phase=target,status="awaiting_approval" if target=="selection" and s["options"]["mode"]=="guided" else "pending",blockers=[])
+
+
+def edit(home,s,patch):
+    """Content-only edits preserve reviewed structure and all research inputs."""
+    require("selected" in s and INDEX[s["phase"]]>=10,"select a concept first")
+    flows=get(home,s,"concepts.json")
+    flow=next(f for f in flows if f["id"]==s["selected"])
+    node=next((n for n in flow["screens"] if n["id"]==patch.get("screen")),None)
+    require(node and set(patch)<={"screen","title","body","action","label","detail"},"unknown screen or edit")
+    fields(patch,"screen")
+    if "action" in patch:
+        index=patch["action"]
+        require(type(index)==int and 0<=index<len(node["actions"]),"invalid action")
+        dest=node["actions"][index]
+        keys={"label","detail"}
+    else:
+        dest=node
+        keys={"title","body"}
+    changes={k:v for k,v in patch.items() if k not in {"action","screen"}}
+    require(changes and changes.keys()<=keys,"edit text or action separately")
+    fields(changes," ".join(changes))
+    dest.update(changes)
+    validate_flow(flow,{r["id"] for r in get(home,s,"references.json")})
+    put(home,s,"concepts.json",flows)
+    put(home,s,flow["id"]+".html",wireframe(flow))
+    s["lastEdit"]=dict(screen=node["id"],fields=sorted(changes),at=stamp())
+    reset(s,"prototype")

@@ -1,0 +1,89 @@
+{
+  "observed": "Thời lượng đứng trước số tuyến, có ba mức. → Hai tuyến có cùng thứ tự thời lượng, quãng đường và độ leo. → Ba thông số với nút lưu tách khỏi danh sách, nhãn rõ. → Bảng đã lưu chứa đúng Vườn cây, có nút Xong.",
+  "reviewer": "separate-pass",
+  "capture": "164fc5c9043ac8287533373380345867f3ddfef9f0395d917344066fcd849329",
+  "frames": {
+    "v17-screen.png": {
+      "sha256": "164fc5c9043ac8287533373380345867f3ddfef9f0395d917344066fcd849329",
+      "observed": "Thời lượng đứng trước số tuyến, có ba mức. Thanh công cụ nằm bên phải."
+    },
+    "v17-step1-screen.png": {
+      "sha256": "b24e2e1ec8d115925b68f958e89d123d6871ac17d7c05ceda28d9dbfdaade8ef",
+      "observed": "Hai tuyến có cùng thứ tự thời lượng, quãng đường và độ leo. Thanh công cụ nằm bên phải."
+    },
+    "v17-step2-screen.png": {
+      "sha256": "2483bed4f20dae1c1043178751d1fcbc0290da936abbc5c6107cc0dfc9394ca2",
+      "observed": "Ba thông số với nút lưu tách khỏi danh sách, nhãn rõ. Thanh công cụ nằm bên phải."
+    },
+    "v17-step3-screen.png": {
+      "sha256": "1f94c7083fdb724239091c7859bbb82781468f629e2090a611c8dc0942005aa9",
+      "observed": "Bảng đã lưu chứa đúng Vườn cây, có nút Xong. Thanh công cụ nằm bên phải."
+    },
+    "v16-screen.png": {
+      "sha256": "91635ab9583548dc1593a1dcc81101ad74b67d2409c41965ee79558196c28fb0",
+      "observed": "Thời lượng đứng trước số tuyến, có ba mức. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v16-step1-screen.png": {
+      "sha256": "f70a5f69291ae3c5a7d0e9ba1778861bb8fa61ed52f6b8a7d75ef0b512e65a7b",
+      "observed": "Hai tuyến có cùng thứ tự thời lượng, quãng đường và độ leo. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v16-step2-screen.png": {
+      "sha256": "a697ea9d79b090c2ee0f5c661efcc809eb37c484efec11727a0936abe1474340",
+      "observed": "Ba thông số với nút lưu tách khỏi danh sách, nhãn rõ. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v16-step3-screen.png": {
+      "sha256": "9e1af7f37edb751c90e7d6a1b91441b360b6817ab6fed0dc0ea9be16d9d00025",
+      "observed": "Bảng đã lưu chứa đúng Vườn cây, có nút Xong. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v15-screen.png": {
+      "sha256": "d79a81cc0be1afc106bbcc8edf12a87333076bf1288779e8cd71dccca8e6c04b",
+      "observed": "Thời lượng đứng trước số tuyến, có ba mức. Tiêu đề và lề theo nhóm."
+    },
+    "v15-step1-screen.png": {
+      "sha256": "9e3017788a6bc211244142c85842057e55118704194cdfefeefa1fd92735b76a",
+      "observed": "Hai tuyến có cùng thứ tự thời lượng, quãng đường và độ leo. Tiêu đề và lề theo nhóm."
+    },
+    "v15-step2-screen.png": {
+      "sha256": "1cf59d86f18ed39e8787467c3c39b6f2e5870f21019127076a0c5b28f9492ee0",
+      "observed": "Ba thông số với nút lưu tách khỏi danh sách, nhãn rõ. Tiêu đề và lề theo nhóm."
+    },
+    "v15-step3-screen.png": {
+      "sha256": "42cbab0e574aa31c31dc141aec42751bd3407b58db609303e19c9161f6d53b03",
+      "observed": "Bảng đã lưu chứa đúng Vườn cây, có nút Xong. Tiêu đề và lề theo nhóm."
+    },
+    "v14-screen.png": {
+      "sha256": "069ae86f46bdd0ef2cad6c592934089fc2b9ad43c0dbfbdb518ee6a4ecf7fdc8",
+      "observed": "Thời lượng đứng trước số tuyến, có ba mức. Tiêu đề và lề theo nhóm."
+    },
+    "v14-step1-screen.png": {
+      "sha256": "839483a01c1a3fc28de8e813e9fe586723a7b8ddaf33d606480742a7ee19e0e6",
+      "observed": "Hai tuyến có cùng thứ tự thời lượng, quãng đường và độ leo. Tiêu đề và lề theo nhóm."
+    },
+    "v14-step2-screen.png": {
+      "sha256": "01b0d5e9da2f84d8354b0f380c07086b34112ffe40c75975ba594e09f362f71c",
+      "observed": "Ba thông số với nút lưu tách khỏi danh sách, nhãn rõ. Tiêu đề và lề theo nhóm."
+    },
+    "v14-step3-screen.png": {
+      "sha256": "0220fac5775a861a668c45bea9c1f6b86191a538f443c2e97fae04460742c758",
+      "observed": "Bảng đã lưu chứa đúng Vườn cây, có nút Xong. Tiêu đề và lề theo nhóm."
+    }
+  },
+  "issues": [],
+  "probes": [
+    {
+      "image": "v14-step2-screen.png",
+      "sha256": "01b0d5e9da2f84d8354b0f380c07086b34112ffe40c75975ba594e09f362f71c",
+      "rect": [
+        420,
+        2330,
+        790,
+        2450
+      ],
+      "foreground": "#1C1C1E",
+      "background": "#91E8BB",
+      "ratio": 11.719,
+      "passed": true
+    }
+  ],
+  "comparison": []
+}

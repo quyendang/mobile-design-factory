@@ -1,0 +1,448 @@
+{
+  "concepts": [
+    {
+      "id": "time",
+      "name": "Time first",
+      "thesis": "A time limit narrows the list before the walker has to compare routes.",
+      "audience": "People walking before work",
+      "task": "Choose and save a walk",
+      "navigation": "Time limit → routes → details",
+      "interaction": "Filter by available time",
+      "strengths": "Hides walks that take too long.",
+      "tradeoffs": "Adds a step for people who know the route.",
+      "constraints": "Sample data, no GPS, session-only saves.",
+      "accessibility": "Keep labels and units visible at large text sizes.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "How much time do you have?",
+          "layout": "choice",
+          "body": "Choose how long you can walk.",
+          "actions": [
+            {
+              "label": "25 min",
+              "to": "short",
+              "detail": "1 route"
+            },
+            {
+              "label": "30 min",
+              "to": "medium",
+              "detail": "2 routes"
+            },
+            {
+              "label": "60 min",
+              "to": "all",
+              "detail": "3 routes"
+            }
+          ],
+          "refs": [
+            "transit"
+          ],
+          "rationale": "Start with available time."
+        },
+        {
+          "id": "short",
+          "title": "Up to 25 min",
+          "layout": "list",
+          "body": "Pick a route to see the details.",
+          "actions": [
+            {
+              "label": "River walk",
+              "to": "river",
+              "detail": "24 min   ·   2.1 km   ·   ↑ 8 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Filter before browsing."
+        },
+        {
+          "id": "medium",
+          "title": "Up to 30 min",
+          "layout": "list",
+          "body": "Pick a route to see the details.",
+          "actions": [
+            {
+              "label": "River walk",
+              "to": "river",
+              "detail": "24 min   ·   2.1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Orchard",
+              "to": "garden",
+              "detail": "30 min   ·   2.6 km   ·   ↑ 12 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Filter before browsing."
+        },
+        {
+          "id": "all",
+          "title": "Up to 60 min",
+          "layout": "list",
+          "body": "Pick a route to see the details.",
+          "actions": [
+            {
+              "label": "River walk",
+              "to": "river",
+              "detail": "24 min   ·   2.1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Orchard",
+              "to": "garden",
+              "detail": "30 min   ·   2.6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "Pine hill",
+              "to": "hill",
+              "detail": "48 min   ·   3.4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Filter before browsing."
+        },
+        {
+          "id": "river",
+          "title": "River walk",
+          "layout": "detail",
+          "body": "24 min   ·   2.1 km   ·   Climb 8 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-river",
+          "title": "Saved",
+          "layout": "result",
+          "body": "River walk was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "garden",
+          "title": "Orchard",
+          "layout": "detail",
+          "body": "30 min   ·   2.6 km   ·   Climb 12 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Orchard was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "hill",
+          "title": "Pine hill",
+          "layout": "detail",
+          "body": "48 min   ·   3.4 km   ·   Climb 95 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Pine hill was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        }
+      ]
+    },
+    {
+      "id": "browse",
+      "name": "Route list",
+      "thesis": "Familiar walkers can recognize a route by name.",
+      "audience": "People walking before work",
+      "task": "Choose and save a walk",
+      "navigation": "Routes → details",
+      "interaction": "Pick a name",
+      "strengths": "A short path for repeat visitors.",
+      "tradeoffs": "Walkers must check the duration themselves.",
+      "constraints": "Sample data, no GPS, session-only saves.",
+      "accessibility": "Keep labels and units visible at large text sizes.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "Choose a walk",
+          "layout": "list",
+          "body": "Three nearby walks",
+          "actions": [
+            {
+              "label": "River walk",
+              "to": "river",
+              "detail": "24 min   ·   2.1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Orchard",
+              "to": "garden",
+              "detail": "30 min   ·   2.6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "Pine hill",
+              "to": "hill",
+              "detail": "48 min   ·   3.4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Use names as the primary identifier."
+        },
+        {
+          "id": "river",
+          "title": "River walk",
+          "layout": "detail",
+          "body": "24 min   ·   2.1 km   ·   Climb 8 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-river",
+          "title": "Saved",
+          "layout": "result",
+          "body": "River walk was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "garden",
+          "title": "Orchard",
+          "layout": "detail",
+          "body": "30 min   ·   2.6 km   ·   Climb 12 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Orchard was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "hill",
+          "title": "Pine hill",
+          "layout": "detail",
+          "body": "48 min   ·   3.4 km   ·   Climb 95 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Pine hill was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "Side by side",
+      "thesis": "Climb helps people choose between walks of similar duration.",
+      "audience": "People walking before work",
+      "task": "Choose and save a walk",
+      "navigation": "Comparison → details",
+      "interaction": "Compare route metrics",
+      "strengths": "Shows time and climb together.",
+      "tradeoffs": "Requires more horizontal space.",
+      "constraints": "Sample data, no GPS, session-only saves.",
+      "accessibility": "Keep labels and units visible at large text sizes.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "Compare walks",
+          "layout": "compare",
+          "body": "Compare time and elevation gain.",
+          "actions": [
+            {
+              "label": "24 min",
+              "to": "river",
+              "detail": "River walk\n2.1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "30 min",
+              "to": "garden",
+              "detail": "Orchard\n2.6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "48 min",
+              "to": "hill",
+              "detail": "Pine hill\n3.4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "custom"
+          ],
+          "rationale": "Lead with one metric for each route."
+        },
+        {
+          "id": "river",
+          "title": "River walk",
+          "layout": "detail",
+          "body": "24 min   ·   2.1 km   ·   Climb 8 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-river",
+          "title": "Saved",
+          "layout": "result",
+          "body": "River walk was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "garden",
+          "title": "Orchard",
+          "layout": "detail",
+          "body": "30 min   ·   2.6 km   ·   Climb 12 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Orchard was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        },
+        {
+          "id": "hill",
+          "title": "Pine hill",
+          "layout": "detail",
+          "body": "48 min   ·   3.4 km   ·   Climb 95 m",
+          "actions": [
+            {
+              "label": "Save walk",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Confirm the route before saving."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Saved",
+          "layout": "result",
+          "body": "Pine hill was added to your list.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Show the name of the saved walk."
+        }
+      ]
+    }
+  ]
+}

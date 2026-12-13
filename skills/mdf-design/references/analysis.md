@@ -1,0 +1,3 @@
+# Source analysis
+
+Use the eight profile artifacts first. Candidate groups follow declaration order and may include nested views. Verify each journey against its enclosing declaration. Record the task, initial state, action, resulting state, edge cases and unresolved assumptions. Cite paths and lines without copying private content. Check guards, eligibility, sort keys and callbacks, validations, auth and destructive actions. A callback name alone does not establish its implementation. Distinguish a supplied product goal from current behavior. For a new project use the brief and mark the platform as requested. Never run any build scripts in the original project.

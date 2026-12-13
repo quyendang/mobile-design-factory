@@ -1,0 +1,93 @@
+{
+  "primitives": {
+    "colors": {
+      "surface": [
+        "#FFFFFF",
+        "#1C1C1E"
+      ],
+      "ink": [
+        "#000000",
+        "#FFFFFF"
+      ],
+      "secondary": [
+        "#626268",
+        "#C7C7CC"
+      ],
+      "accent": [
+        "#2747BB",
+        "#A1BBFF"
+      ],
+      "negative": [
+        "#B13B28",
+        "#FFAA93"
+      ]
+    },
+    "space": 20,
+    "row": 6,
+    "radius": 10
+  },
+  "semantic": {
+    "background": "surface",
+    "text": "ink",
+    "supporting": "secondary",
+    "action": "accent",
+    "loss": "negative"
+  },
+  "typography": {
+    "heading": "default largeTitle",
+    "text": "body",
+    "metric": "monospacedDigit"
+  },
+  "components": {
+    "rank": {
+      "header": "balance",
+      "row": "rank",
+      "values": [
+        42,
+        -27,
+        9
+      ],
+      "unit": "điểm",
+      "caption": "Tác động hôm nay",
+      "navigationTitle": "Danh mục",
+      "sectionTitle": "Xếp hạng"
+    },
+    "moc": {
+      "header": "value",
+      "presentation": "inspection"
+    },
+    "lam": {
+      "header": "value",
+      "presentation": "inspection"
+    },
+    "son": {
+      "header": "value",
+      "presentation": "inspection"
+    }
+  },
+  "contrastOnSurface": {
+    "ink": [
+      21.0,
+      17.01
+    ],
+    "secondary": [
+      6.06,
+      10.1
+    ],
+    "accent": [
+      7.76,
+      8.97
+    ],
+    "negative": [
+      5.96,
+      9.26
+    ]
+  },
+  "states": [
+    "normal",
+    "pressed",
+    "destination",
+    "result"
+  ],
+  "platform": "SwiftUI"
+}

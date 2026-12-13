@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MDF · Compare user flows</title>
+<style>
+:root{--ink:#142f32;--quiet:#50666a;--wash:#eef3f2;--line:#cbd8d6;--accent:#006957;--mint:#adf1d7;--paper:white;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--wash);font:15px/1.48 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit;background:none;border:none}button{cursor:pointer;padding:0;min-height:44px}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{background:var(--ink);color:var(--paper)}
+.head,main{width:min(1220px,92%);margin:auto}
+.head,.brand,nav,.hero,.cap,.bar,.steps,footer{display:flex;align-items:center}
+.head,.hero,.cap,.bar,footer{justify-content:space-between;gap:14px}
+.head{min-height:68px}.brand{font-weight:800;font-size:21px;gap:10px;letter-spacing:-.05em}
+.brand svg{color:var(--mint)}.brand span{font:14px system-ui;letter-spacing:0;opacity:.8;border-left:1px solid var(--quiet);padding-left:15px;margin-left:6px}
+nav{gap:6px}nav button{padding:0 18px;border-radius:8px;font-weight:600;min-height:38px}
+nav button:hover{background:var(--quiet)}nav button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+nav button:focus-visible{outline-color:var(--mint)}
+.hero{padding:32px 0 28px}.meta,.tag,.steps,footer{font:12px/1.4 var(--mono);color:var(--quiet)}
+.meta{color:var(--accent);letter-spacing:.09em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(23px,2.35vw,34px)/1.25 "Avenir Next",system-ui;letter-spacing:-.045em;margin:7px 0 6px}
+.hint{color:var(--quiet)}.reset{white-space:nowrap;border:1px solid var(--line);border-radius:9px;padding:0 15px;font-weight:600}
+.reset:hover{background:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,2.1vw,32px)}
+article{min-width:0}.cap{border-top:1px solid var(--line);padding:14px 0}.cap h2{font-size:18px;letter-spacing:-.035em}
+.letter{display:inline-grid;place-content:center;background:var(--ink);color:white;border-radius:6px;width:26px;height:26px;margin-right:9px;font:600 14px var(--mono)}
+.pick{color:var(--accent);padding:3px 10px;border-radius:20px;min-height:34px;font-weight:600;font-size:14px}
+.pick:hover{background:var(--paper)}.pick[aria-pressed=true]{background:var(--accent);color:white}
+.phone{min-height:390px;border-radius:22px;background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 10px #142f3207;padding:8px clamp(16px,1.8vw,26px) 23px;overflow-wrap:anywhere}
+article:has(.pick[aria-pressed=true]) .phone{outline:2px solid var(--accent)}
+.bar{height:48px}.steps{gap:5px}.steps i{background:var(--line);height:5px;width:15px;border-radius:8px}.steps .on{background:var(--accent)}
+.back{color:var(--accent);font-weight:600}.tag{font-size:11px;letter-spacing:.05em}
+h3{font-size:clamp(22px,2vw,27px);letter-spacing:-.04em;line-height:1.22;margin:10px 0}
+.phone p{white-space:pre-line;color:var(--quiet);margin-bottom:21px}
+.flow button{display:flex;flex-direction:column;justify-content:center;text-align:left;width:100%;min-height:61px;padding:13px 24px 13px 0;border-bottom:1px solid var(--line);position:relative}
+.flow button:after{content:"›";position:absolute;right:4px;font-size:22px;line-height:1;color:var(--quiet)}
+.flow button:hover{background:var(--wash)}.flow small{display:block;white-space:pre-line;color:var(--quiet);font-size:14px;margin-top:3px}.flow b{font-size:17px;font-weight:600}
+.choice button{border:1px solid var(--line);border-radius:10px;padding:11px 25px 11px 16px;margin-top:9px}
+.choice button:after{right:13px}.choice b{font-size:19px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.compare button{border-top:3px solid var(--ink);border-bottom:0;justify-content:start;padding-right:0}
+.compare button:after,.detail button:after{display:none}.compare b{font-size:19px}
+.detail button,.again{color:white;background:var(--ink);align-items:center;text-align:center;padding:12px 16px;min-height:50px;border:none;border-radius:11px;width:100%;font-weight:600}
+.detail button:hover,.again:hover{background:var(--accent)}.done{color:var(--accent);font-size:38px;line-height:1;margin:24px 0 14px}
+.notes{padding:18px 3px}.notes p{margin:6px 0;color:var(--quiet)}.notes b{font-size:15px}
+.notes p span{font-weight:600;color:var(--ink)}
+details{margin:16px 0;padding:16px 0;border-block:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}textarea{width:100%;margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:15px;background:white}
+footer{padding:8px 0 36px;flex-wrap:wrap}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.phone{min-height:0}.hero{align-items:start}.notes{padding-bottom:24px}.head,main{width:min(610px,92%)}}
+@media(max-width:640px){.head,.hero{flex-wrap:wrap;gap:8px}.head{padding:14px 0}.hero{padding:23px 0 15px}.reset{border:0;padding:0}.head nav{width:100%}nav button{flex:1}.cap h2{font-size:17px}}
+</style>
+<header><div class="head"><div class="brand"><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><path fill="currentColor" d="M1 24L8 3h5L6 24zm8 0 7-21h5l-7 21zm8 0 5-15 3 7-3 8z"/></svg>MDF <span>Try the flows</span></div><nav aria-label="Projects"></nav></div></header>
+<main>
+<div class="hero"><div><div class="meta" id="meta"></div><h1></h1><p class="hint">Try each flow and select your favorites. Pick more than one to combine ideas.</p></div><button class="reset">↺ &nbsp; Reset all three</button></div>
+<div class="grid"></div>
+<details><summary id="summary">Notes and selections</summary>
+<textarea rows="3" aria-label="Feedback" placeholder="What would you keep or change?"></textarea>
+<p class="hint">Copy the summary into your chat to share feedback. Selections last only while this page stays open.</p>
+<textarea id="result" rows="4" readonly aria-label="Feedback summary"></textarea></details>
+<footer><span>Mobile Design Factory  /  B05</span><span id="version"></span></footer>
+</main>
+<script>
+const studies=MDF_STUDIES;
+const $=sel=>document.querySelector(sel);
+const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+const btn=(label,fn,cls='')=>{const b=el('button',label,cls);b.onclick=fn;return b};
+const mark=i=>'ABCDEF'[i];
+const selections=studies.map(()=>new Set()),notes=studies.map(()=>'');
+let current=0;
+function summary(){
+ let total=selections.reduce((n,set)=>n+set.size,0);
+ $('#summary').textContent='Notes and selections'+(total?' · Selected '+total:'');
+ $('#result').value=studies.map((s,i)=>s.product+' ('+s.digest.slice(0,8)+') — '+([...selections[i]].map(j=>mark(j)+' '+s.concepts[j].name).join(' + ')||'No selection')+' '+notes[i]).join('\n');
+}
+function preview(f,i){
+ const card=el('article'), cap=el('div','','cap'),heading=el('h2'),phone=el('section','','phone'),notes=el('div','','notes');
+ const selected=selections[current],letter=mark(i);
+ heading.append(el('span',letter,'letter'),f.name);
+ const pick=btn('',()=>{selected.has(i)?selected.delete(i):selected.add(i);sync();summary()},'pick');
+ function sync(){pick.setAttribute('aria-pressed',selected.has(i));pick.textContent=selected.has(i)?'✓ Selected':'Select '+letter}
+ sync(); cap.append(heading,pick);card.append(cap,phone,notes);card.setAttribute('aria-label',f.name);
+ notes.append(el('b',f.thesis));
+ for(const [key,text] of [['Benefits',f.strengths],['Tradeoffs',f.tradeoffs]]){let p=el('p');p.append(el('span',key+' · '),text);notes.append(p)}
+ let stack=[];
+ function show(node,focus=false){
+  phone.replaceChildren();const bar=el('div','','bar');
+  bar.append(stack.length?btn('‹ Back',()=>show(stack.pop(),true),'back'):el('span','START','tag'));
+  const steps=el('div','','steps'),count=stack.length+1;
+  for(let j=0;j<Math.min(6,Math.max(count,f.testPath.length+1));j++)steps.append(el('i','',j<count?'on':''));
+  steps.setAttribute('aria-label','Step '+count);bar.append(steps);phone.append(bar);
+  let title=el('h3',node.title);title.tabIndex=-1;
+  if(node.layout==='result')phone.append(el('div','✓','done'));
+  phone.append(title,el('p',node.body||''));
+  let actions=el('div','','flow '+node.layout);
+  for(let a of node.actions){
+   let action=btn('',()=>{stack.push(node);show(f.screens.find(s=>s.id===a.to),true)});
+   action.append(el('b',a.label));if(a.detail)action.append(el('small',a.detail));actions.append(action)
+  }
+  if(node.layout==='result')phone.append(btn('Try again',()=>{stack=[];show(f.screens[0],true)},'again'));
+  phone.append(actions);if(focus)title.focus({preventScroll:true})
+ }
+ show(f.screens[0]);return card
+}
+function render(){
+ const s=studies[current];$('nav').replaceChildren();
+ studies.forEach((item,i)=>{let b=btn(item.product,()=>{current=i;render()});b.setAttribute('aria-pressed',i===current);$('nav').append(b)});
+ $('#meta').textContent=s.product+'  /  '+s.platform+'  /  Wireframe';
+ $('h1').textContent=s.goal;$('.grid').replaceChildren(...s.concepts.map(preview));
+ $('textarea').value=notes[current];summary();
+ $('#version').textContent='Revision '+s.digest.slice(0,8)+'  /  Sample data';
+}
+$('textarea').oninput=e=>{notes[current]=e.target.value;summary()};
+$('.reset').onclick=render;render()
+</script></html>

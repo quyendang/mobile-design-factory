@@ -1,0 +1,136 @@
+{
+  "direction": {
+    "hierarchy": "Chọn số phút trước, so sánh tuyến vừa giờ, xác nhận rồi lưu.",
+    "typography": "Tiêu đề lớn của iOS, chữ hệ thống và Dynamic Type.",
+    "palette": "Nền nhóm hệ thống, xanh thông cho thao tác và thời lượng.",
+    "imagery": "Phong cảnh vẽ bằng Canvas chỉ để gợi cảm giác đi bộ. Không dùng bản đồ hoặc độ cao giả.",
+    "motion": "Điều hướng theo tuyến, bảng đã lưu kéo được, vuốt để bỏ lưu trong phiên."
+  },
+  "tokens": {
+    "brand": "Trails",
+    "light": "#11664B",
+    "dark": "#91E8BB",
+    "surface": [
+      "#FFFFFF",
+      "#1C1C1E"
+    ],
+    "ink": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "secondary": [
+      "#626268",
+      "#C7C7CC"
+    ],
+    "typeface": "default",
+    "space": 20,
+    "row": 6,
+    "symbol": "mountain.2.fill",
+    "reset": "Chọn tuyến khác",
+    "radius": 18,
+    "components": {
+      "start": {
+        "header": "landscape",
+        "row": "duration",
+        "values": [
+          25,
+          30,
+          60
+        ],
+        "navigationTitle": "Đi bộ",
+        "sectionTitle": "Bạn có bao lâu?"
+      },
+      "medium": {
+        "row": "compare",
+        "header": "landscape"
+      },
+      "all": {
+        "row": "compare",
+        "header": "landscape"
+      },
+      "river": {
+        "header": "landscape",
+        "row": "primary",
+        "symbol": "water.waves",
+        "metrics": [
+          {
+            "label": "Thời gian",
+            "icon": "clock",
+            "value": "24 phút"
+          },
+          {
+            "label": "Quãng đường",
+            "icon": "point.topleft.down.to.point.bottomright.curvepath",
+            "value": "2,1 km"
+          },
+          {
+            "label": "Leo dốc",
+            "icon": "mountain.2",
+            "value": "8 m"
+          }
+        ]
+      },
+      "garden": {
+        "header": "grove",
+        "row": "primary",
+        "symbol": "leaf.fill",
+        "metrics": [
+          {
+            "label": "Thời gian",
+            "icon": "clock",
+            "value": "30 phút"
+          },
+          {
+            "label": "Quãng đường",
+            "icon": "point.topleft.down.to.point.bottomright.curvepath",
+            "value": "2,6 km"
+          },
+          {
+            "label": "Leo dốc",
+            "icon": "mountain.2",
+            "value": "12 m"
+          }
+        ]
+      },
+      "hill": {
+        "header": "landscape",
+        "row": "primary",
+        "symbol": "tree.fill",
+        "metrics": [
+          {
+            "label": "Thời gian",
+            "icon": "clock",
+            "value": "48 phút"
+          },
+          {
+            "label": "Quãng đường",
+            "icon": "point.topleft.down.to.point.bottomright.curvepath",
+            "value": "3,4 km"
+          },
+          {
+            "label": "Leo dốc",
+            "icon": "mountain.2",
+            "value": "95 m"
+          }
+        ]
+      },
+      "saved-river": {
+        "header": "landscape",
+        "presentation": "saved"
+      },
+      "saved-garden": {
+        "header": "grove",
+        "presentation": "saved"
+      },
+      "saved-hill": {
+        "header": "landscape",
+        "presentation": "saved"
+      }
+    }
+  },
+  "testPath": [
+    1,
+    1,
+    0
+  ]
+}

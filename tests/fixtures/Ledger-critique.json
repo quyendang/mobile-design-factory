@@ -1,0 +1,42 @@
+{
+  "observed": "MỘC +42 đứng đầu. LAM -27 và SƠN +9 giữ dấu. → Bảng MỘC giữ +42 và giải thích thứ hạng.",
+  "reviewer": "separate-pass",
+  "capture": "3a999c98667b7a2d99f124f07ea8378febfa0d52936af2b1a32928b600607794",
+  "frames": {
+    "v17-screen.png": {
+      "sha256": "3a999c98667b7a2d99f124f07ea8378febfa0d52936af2b1a32928b600607794",
+      "observed": "MỘC +42 đứng đầu. LAM -27 và SƠN +9 giữ dấu. Thanh công cụ nằm bên phải."
+    },
+    "v17-step1-screen.png": {
+      "sha256": "af85b4f9a0b029225fecc3c1b27f6cf38a6a79241b730d08a5b3abe07ad21e77",
+      "observed": "Bảng MỘC giữ +42 và giải thích thứ hạng. Thanh công cụ nằm bên phải."
+    },
+    "v16-screen.png": {
+      "sha256": "673b829b9c0a4e1b16a1dfc8ef942905f46bb63cf120c16de24f6e4ff63b9fe1",
+      "observed": "MỘC +42 đứng đầu. LAM -27 và SƠN +9 giữ dấu. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v16-step1-screen.png": {
+      "sha256": "ef879aa9f259c814b15130da35e5d4d152df441ebe3b28afb32649deee3779df",
+      "observed": "Bảng MỘC giữ +42 và giải thích thứ hạng. Chữ lớn, bỏ hình phụ, thông tin xếp dọc."
+    },
+    "v15-screen.png": {
+      "sha256": "a03f924cdb932f3de9227df3f748e3578f6d860e0d35c16d526d042a5fe62f45",
+      "observed": "MỘC +42 đứng đầu. LAM -27 và SƠN +9 giữ dấu. Tiêu đề và lề theo nhóm."
+    },
+    "v15-step1-screen.png": {
+      "sha256": "c6f1e1f4834a4142ab5f6e16befac2982ea96986151abede506d4e563cbfbcc0",
+      "observed": "Bảng MỘC giữ +42 và giải thích thứ hạng. Tiêu đề và lề theo nhóm."
+    },
+    "v14-screen.png": {
+      "sha256": "1da6c31285ea0783724c857d4ec78c629201a85ff717588295c91436d66b73b2",
+      "observed": "MỘC +42 đứng đầu. LAM -27 và SƠN +9 giữ dấu. Tiêu đề và lề theo nhóm."
+    },
+    "v14-step1-screen.png": {
+      "sha256": "9984f8667136ca43ae233e675e503992c5e6d38e6f66ba6f66a5ca7890527355",
+      "observed": "Bảng MỘC giữ +42 và giải thích thứ hạng. Tiêu đề và lề theo nhóm."
+    }
+  },
+  "issues": [],
+  "probes": [],
+  "comparison": []
+}

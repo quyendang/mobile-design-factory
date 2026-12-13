@@ -1,0 +1,232 @@
+{
+  "concepts": [
+    {
+      "id": "inbox",
+      "name": "Hộp thư quá hạn",
+      "thesis": "Chọn đúng tên việc rồi xác nhận hạn mới.",
+      "audience": "Người xử lý các việc đã trễ hạn",
+      "task": "Dời việc Gửi báo cáo tuần sang ngày mai.",
+      "navigation": "Danh sách → xác nhận → kết quả",
+      "interaction": "Chọn việc trước",
+      "strengths": "Dễ kiểm tra trước khi dời.",
+      "tradeoffs": "Mỗi việc cần hai lần chạm.",
+      "constraints": "Dữ liệu mẫu. Chỉ dời một việc quá hạn, không tự hoàn thành hoặc thay đổi lịch thật.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "overdue",
+          "title": "Việc quá hạn",
+          "layout": "list",
+          "body": "2 việc cần xử lý",
+          "actions": [
+            {
+              "label": "Gửi báo cáo tuần",
+              "to": "report",
+              "detail": "Trễ 1 ngày"
+            },
+            {
+              "label": "Duyệt bản thảo",
+              "to": "draft",
+              "detail": "Trễ 3 ngày"
+            }
+          ],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Tách thời gian khỏi tên việc."
+        },
+        {
+          "id": "report",
+          "title": "Gửi báo cáo tuần",
+          "layout": "detail",
+          "body": "Trễ 1 ngày · Hạn mới là ngày mai",
+          "actions": [
+            {
+              "label": "Dời sang ngày mai",
+              "to": "done-report",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "plants"
+          ],
+          "rationale": "Đặt hành động cạnh thông tin đã chọn."
+        },
+        {
+          "id": "draft",
+          "title": "Duyệt bản thảo",
+          "layout": "detail",
+          "body": "Trễ 3 ngày · Hạn mới là ngày mai",
+          "actions": [
+            {
+              "label": "Dời sang ngày mai",
+              "to": "done-draft",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "plants"
+          ],
+          "rationale": "Đặt hành động cạnh thông tin đã chọn."
+        },
+        {
+          "id": "done-report",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Gửi báo cáo tuần\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        },
+        {
+          "id": "done-draft",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Duyệt bản thảo\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "name": "Từng việc một",
+      "thesis": "Xử lý việc trễ lâu nhất hoặc bỏ qua để đến việc tiếp theo.",
+      "audience": "Người xử lý các việc đã trễ hạn",
+      "task": "Dời việc Gửi báo cáo tuần sang ngày mai.",
+      "navigation": "Việc cũ nhất → việc tiếp → kết quả",
+      "interaction": "Duyệt hàng đợi",
+      "strengths": "Chỉ tập trung vào một quyết định.",
+      "tradeoffs": "Tìm theo tên chậm khi danh sách dài.",
+      "constraints": "Dữ liệu mẫu. Chỉ dời một việc quá hạn, không tự hoàn thành hoặc thay đổi lịch thật.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "draft",
+          "title": "Duyệt bản thảo",
+          "layout": "choice",
+          "body": "Trễ 3 ngày · Việc 1 trong 2",
+          "actions": [
+            {
+              "label": "Dời sang ngày mai",
+              "to": "done-draft",
+              "detail": ""
+            },
+            {
+              "label": "Xem việc tiếp",
+              "to": "report",
+              "detail": "Gửi báo cáo tuần"
+            }
+          ],
+          "refs": [
+            "plants"
+          ],
+          "rationale": "Đưa ngữ cảnh lên trước."
+        },
+        {
+          "id": "report",
+          "title": "Gửi báo cáo tuần",
+          "layout": "detail",
+          "body": "Trễ 1 ngày · Hạn mới là ngày mai",
+          "actions": [
+            {
+              "label": "Dời sang ngày mai",
+              "to": "done-report",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "plants"
+          ],
+          "rationale": "Đặt hành động cạnh thông tin đã chọn."
+        },
+        {
+          "id": "done-report",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Gửi báo cáo tuần\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        },
+        {
+          "id": "done-draft",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Duyệt bản thảo\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        }
+      ]
+    },
+    {
+      "id": "tomorrow",
+      "name": "Chọn theo ngày",
+      "thesis": "Bắt đầu từ ngày đích. Mỗi lần chạm dời một việc.",
+      "audience": "Người xử lý các việc đã trễ hạn",
+      "task": "Dời việc Gửi báo cáo tuần sang ngày mai.",
+      "navigation": "Ngày mai → chọn và dời → kết quả",
+      "interaction": "Hành động gắn với từng hàng",
+      "strengths": "Ít thao tác khi biết ngày đích.",
+      "tradeoffs": "Nguy cơ chạm nhầm vì không có bước xác nhận.",
+      "constraints": "Dữ liệu mẫu. Chỉ dời một việc quá hạn, không tự hoàn thành hoặc thay đổi lịch thật.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "agenda",
+          "title": "Dời sang ngày mai",
+          "layout": "list",
+          "body": "Chạm vào một việc để dời ngay.",
+          "actions": [
+            {
+              "label": "Dời · Gửi báo cáo tuần",
+              "to": "done-report",
+              "detail": "Trễ 1 ngày"
+            },
+            {
+              "label": "Dời · Duyệt bản thảo",
+              "to": "done-draft",
+              "detail": "Trễ 3 ngày"
+            }
+          ],
+          "refs": [
+            "watch"
+          ],
+          "rationale": "Mỗi hàng có một hành động đích rõ ràng."
+        },
+        {
+          "id": "done-report",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Gửi báo cáo tuần\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        },
+        {
+          "id": "done-draft",
+          "title": "Đã dời lịch",
+          "layout": "result",
+          "body": "Duyệt bản thảo\nHạn mới · Ngày mai",
+          "actions": [],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Xác nhận đúng việc và ngày mới."
+        }
+      ]
+    }
+  ]
+}

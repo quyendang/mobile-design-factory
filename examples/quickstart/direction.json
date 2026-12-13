@@ -1,0 +1,7 @@
+{
+  "hierarchy": "Start with minutes, compare nearby walks, then save a route.",
+  "typography": "Use system navigation titles and Dynamic Type.",
+  "palette": "Pair grouped backgrounds with pine green for actions and time.",
+  "imagery": "Use a landscape illustration instead of inventing map data.",
+  "motion": "Push details, present saved walks in a sheet and support swipe to remove."
+}

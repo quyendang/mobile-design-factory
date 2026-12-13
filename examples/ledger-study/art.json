@@ -1,0 +1,66 @@
+{
+  "direction": {
+    "hierarchy": "Xếp theo độ lớn tuyệt đối, giữ dấu ở từng hàng và cùng trục gốc cho mức tăng giảm.",
+    "typography": "Tiêu đề hệ thống đậm, chữ số cố định bề ngang. Thứ hạng có nhãn riêng.",
+    "palette": "Nền nhóm hệ thống, xanh lam cho số dương, đỏ đất cho số âm, giữ dấu.",
+    "imagery": "Biểu đồ cột dựa trên ba giá trị thay đổi trong mẫu, không suy ra chuỗi thời gian.",
+    "motion": "Xem chi tiết trong bảng kéo, đóng để trở về đúng vị trí trong danh sách."
+  },
+  "tokens": {
+    "brand": "Ledger",
+    "light": "#2747BB",
+    "dark": "#A1BBFF",
+    "negative": [
+      "#B13B28",
+      "#FFAA93"
+    ],
+    "surface": [
+      "#FFFFFF",
+      "#1C1C1E"
+    ],
+    "ink": [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "secondary": [
+      "#626268",
+      "#C7C7CC"
+    ],
+    "space": 20,
+    "row": 6,
+    "symbol": "chart.bar.xaxis",
+    "reset": "Xem bảng xếp hạng",
+    "radius": 10,
+    "components": {
+      "rank": {
+        "header": "balance",
+        "row": "rank",
+        "values": [
+          42,
+          -27,
+          9
+        ],
+        "unit": "điểm",
+        "caption": "Tác động hôm nay",
+        "navigationTitle": "Danh mục",
+        "sectionTitle": "Xếp hạng"
+      },
+      "moc": {
+        "header": "value",
+        "presentation": "inspection"
+      },
+      "lam": {
+        "header": "value",
+        "presentation": "inspection"
+      },
+      "son": {
+        "header": "value",
+        "presentation": "inspection"
+      }
+    },
+    "typeface": "default"
+  },
+  "testPath": [
+    0
+  ]
+}

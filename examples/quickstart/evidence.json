@@ -1,0 +1,83 @@
+{
+  "references": [
+    {
+      "id": "browse",
+      "app": "Apple Maps",
+      "platform": "iOS",
+      "os": "iOS 27 guide",
+      "screen": "Browse and save hikes, search results",
+      "pattern": "filters",
+      "provider": "official",
+      "source": "https://support.apple.com/en-au/guide/iphone/iph3d7ebd491/ios",
+      "location": "Browse and save hikes, search results",
+      "viewed": true,
+      "observed": "A map sits above filters and a list with small route previews on the right.",
+      "reason": "Let people narrow their options before opening a detail view.",
+      "relevance": 0.9,
+      "kind": "product",
+      "restrictions": "Source link only. Do not redistribute imagery.",
+      "observedOn": "2026-12-12"
+    },
+    {
+      "id": "detail",
+      "app": "Apple Maps",
+      "platform": "iOS",
+      "os": "iOS 27 guide",
+      "screen": "Browse and save hikes, Fairy Falls",
+      "pattern": "action hierarchy",
+      "provider": "official",
+      "source": "https://support.apple.com/en-au/guide/iphone/iph3d7ebd491/ios",
+      "location": "Browse and save hikes, Fairy Falls",
+      "viewed": true,
+      "observed": "Distance and elevation sit below the map. Save and directions appear together at the bottom.",
+      "reason": "Separate the measurements from the save action.",
+      "relevance": 0.9,
+      "kind": "product",
+      "restrictions": "Source link only. Do not redistribute imagery.",
+      "observedOn": "2026-12-12"
+    },
+    {
+      "id": "custom",
+      "app": "Apple Maps",
+      "platform": "iOS",
+      "os": "iOS 27 guide",
+      "screen": "Create your own walking or hiking route",
+      "pattern": "progressive disclosure",
+      "provider": "official",
+      "source": "https://support.apple.com/en-au/guide/iphone/iph3d7ebd491/ios",
+      "location": "Create your own walking or hiking route",
+      "viewed": true,
+      "observed": "A blue path takes up the top area. The sheet emphasizes distance over duration and shows a slope chart.",
+      "reason": "Give the most relevant measurement more visual weight.",
+      "relevance": 0.9,
+      "kind": "product",
+      "restrictions": "Source link only. Do not redistribute imagery.",
+      "observedOn": "2026-12-12"
+    },
+    {
+      "id": "transit",
+      "app": "Apple Maps",
+      "platform": "iOS",
+      "os": "iOS 27 guide",
+      "screen": "Get transit directions, Golden Gate Bridge",
+      "pattern": "time first",
+      "provider": "official",
+      "source": "https://support.apple.com/en-au/guide/iphone/ipha44f57caa/ios",
+      "location": "Get transit directions, Golden Gate Bridge",
+      "viewed": true,
+      "observed": "A bottom panel highlights a 45 min estimate next to the price, with the action on the right and trip legs below.",
+      "reason": "When time is tight, lead with minutes and retain secondary details.",
+      "relevance": 0.9,
+      "kind": "product",
+      "restrictions": "Source link only. Do not redistribute imagery.",
+      "observedOn": "2026-12-12"
+    }
+  ],
+  "dna": {
+    "adopt": "Lead with time and provide one primary save action.",
+    "avoid": "Invented navigation, map coordinates and elevation profiles.",
+    "rationale": "All three routes have duration, distance and climb. Choosing one does not require location access.",
+    "platform": "Use system navigation and scalable text. Identify routes by more than color.",
+    "unknown": "The need for turn-by-turn directions is unknown. Screens do not establish fonts, motion or APIs."
+  }
+}

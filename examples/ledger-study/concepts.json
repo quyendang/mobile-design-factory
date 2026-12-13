@@ -1,0 +1,280 @@
+{
+  "concepts": [
+    {
+      "id": "rank",
+      "name": "Xếp hạng",
+      "thesis": "Đọc từ mức tác động lớn nhất xuống nhỏ nhất.",
+      "audience": "Người muốn hiểu biến động trong danh mục",
+      "task": "Tìm mã tác động mạnh nhất và xem mức thay đổi.",
+      "navigation": "Danh sách → kết quả",
+      "interaction": "Xem theo độ lớn tuyệt đối",
+      "strengths": "Nhận ra mã dẫn đầu ngay.",
+      "tradeoffs": "Số tăng và giảm xen kẽ.",
+      "constraints": "Dữ liệu giả lập theo điểm. Không có giá, tin tức hay chuỗi thời gian.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "rank",
+          "title": "Tác động hôm nay",
+          "layout": "list",
+          "body": "3 mã · Xếp theo độ lớn biến động",
+          "actions": [
+            {
+              "label": "MỘC",
+              "to": "moc",
+              "detail": "+42 điểm"
+            },
+            {
+              "label": "LAM",
+              "to": "lam",
+              "detail": "-27 điểm"
+            },
+            {
+              "label": "SƠN",
+              "to": "son",
+              "detail": "+9 điểm"
+            }
+          ],
+          "refs": [
+            "watch"
+          ],
+          "rationale": "Sắp theo quy tắc có trong mã nguồn."
+        },
+        {
+          "id": "moc",
+          "title": "MỘC",
+          "layout": "result",
+          "body": "+42 điểm\nHạng 1 trong 3 mã theo độ lớn biến động. Mã này có tác động lớn nhất.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "lam",
+          "title": "LAM",
+          "layout": "result",
+          "body": "-27 điểm\nHạng 2 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "son",
+          "title": "SƠN",
+          "layout": "result",
+          "body": "+9 điểm\nHạng 3 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        }
+      ]
+    },
+    {
+      "id": "direction",
+      "name": "Tách tăng và giảm",
+      "thesis": "Xem nhóm tăng hoặc giảm trước khi đọc từng mã.",
+      "audience": "Người muốn hiểu biến động trong danh mục",
+      "task": "Tìm mã tác động mạnh nhất và xem mức thay đổi.",
+      "navigation": "Chọn nhóm → danh sách → kết quả",
+      "interaction": "Phân nhóm theo dấu",
+      "strengths": "Tách hai chiều tác động.",
+      "tradeoffs": "Phải quay lại để so sánh hai nhóm.",
+      "constraints": "Dữ liệu giả lập theo điểm. Không có giá, tin tức hay chuỗi thời gian.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "groups",
+          "title": "Xem theo chiều",
+          "layout": "choice",
+          "body": "Mức biến động lớn nhất mỗi nhóm",
+          "actions": [
+            {
+              "label": "Tăng",
+              "to": "up",
+              "detail": "2 mã · Cao nhất +42 điểm"
+            },
+            {
+              "label": "Giảm",
+              "to": "down",
+              "detail": "1 mã · Thấp nhất −27 điểm"
+            }
+          ],
+          "refs": [
+            "flag"
+          ],
+          "rationale": "Lọc trước theo trạng thái."
+        },
+        {
+          "id": "up",
+          "title": "Nhóm tăng",
+          "layout": "list",
+          "body": "2 mã tăng điểm",
+          "actions": [
+            {
+              "label": "MỘC",
+              "to": "moc",
+              "detail": "+42 điểm"
+            },
+            {
+              "label": "SƠN",
+              "to": "son",
+              "detail": "+9 điểm"
+            }
+          ],
+          "refs": [
+            "watch"
+          ],
+          "rationale": "So sánh trong nhóm."
+        },
+        {
+          "id": "down",
+          "title": "Nhóm giảm",
+          "layout": "list",
+          "body": "1 mã giảm điểm",
+          "actions": [
+            {
+              "label": "LAM",
+              "to": "lam",
+              "detail": "-27 điểm"
+            }
+          ],
+          "refs": [
+            "watch"
+          ],
+          "rationale": "Đọc dấu âm cạnh mã."
+        },
+        {
+          "id": "moc",
+          "title": "MỘC",
+          "layout": "result",
+          "body": "+42 điểm\nHạng 1 trong 3 mã theo độ lớn biến động. Mã này có tác động lớn nhất.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "lam",
+          "title": "LAM",
+          "layout": "result",
+          "body": "-27 điểm\nHạng 2 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "son",
+          "title": "SƠN",
+          "layout": "result",
+          "body": "+9 điểm\nHạng 3 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        }
+      ]
+    },
+    {
+      "id": "net",
+      "name": "Giải thích tổng",
+      "thesis": "Bắt đầu từ kết quả chung và mở dần phần đóng góp.",
+      "audience": "Người muốn hiểu biến động trong danh mục",
+      "task": "Tìm mã tác động mạnh nhất và xem mức thay đổi.",
+      "navigation": "Tổng → phân rã → kết quả",
+      "interaction": "Phân rã biến động ròng",
+      "strengths": "Thấy liên hệ giữa tổng và từng mã.",
+      "tradeoffs": "Thêm một bước để đọc từng mã.",
+      "constraints": "Dữ liệu giả lập theo điểm. Không có giá, tin tức hay chuỗi thời gian.",
+      "accessibility": "Giữ nhãn chữ và thứ tự đọc. Hỗ trợ tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "net",
+          "title": "+24 điểm",
+          "layout": "detail",
+          "body": "Biến động ròng của 3 mã\nTăng 51 điểm · Giảm 27 điểm",
+          "actions": [
+            {
+              "label": "Xem đóng góp",
+              "to": "parts",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Chỉ dẫn một chỉ số tổng hợp từ dữ liệu mẫu."
+        },
+        {
+          "id": "parts",
+          "title": "Đóng góp từng mã",
+          "layout": "compare",
+          "body": "So sánh theo điểm, giữ nguyên dấu.",
+          "actions": [
+            {
+              "label": "+42 điểm",
+              "to": "moc",
+              "detail": "MỘC"
+            },
+            {
+              "label": "-27 điểm",
+              "to": "lam",
+              "detail": "LAM"
+            },
+            {
+              "label": "+9 điểm",
+              "to": "son",
+              "detail": "SƠN"
+            }
+          ],
+          "refs": [
+            "watch"
+          ],
+          "rationale": "Trình bày giá trị trước mã."
+        },
+        {
+          "id": "moc",
+          "title": "MỘC",
+          "layout": "result",
+          "body": "+42 điểm\nHạng 1 trong 3 mã theo độ lớn biến động. Mã này có tác động lớn nhất.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "lam",
+          "title": "LAM",
+          "layout": "result",
+          "body": "-27 điểm\nHạng 2 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        },
+        {
+          "id": "son",
+          "title": "SƠN",
+          "layout": "result",
+          "body": "+9 điểm\nHạng 3 trong 3 mã theo độ lớn biến động. MỘC có tác động lớn hơn.",
+          "actions": [],
+          "refs": [
+            "sheet"
+          ],
+          "rationale": "Giữ dấu và thứ hạng cạnh nhau."
+        }
+      ]
+    }
+  ]
+}

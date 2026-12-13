@@ -1,0 +1,27 @@
+{
+  "concept": "rank",
+  "screen": "moc",
+  "step": 1,
+  "variant": "v15-",
+  "designRevision": 7,
+  "framework": "SwiftUI",
+  "device": "iPhone-16-Pro",
+  "os": "18.6",
+  "viewportPx": [
+    1206,
+    2622
+  ],
+  "theme": "light",
+  "locale": "vi_VN",
+  "fontScale": "large",
+  "uiState": "moc",
+  "capturedAt": "2026-12-13T00:42:49.042000+00:00",
+  "build": "d1cc3023f868a146b05cef2935ed07407703884826b09985e6c72897c04a73b9",
+  "source": "2c332d8250dd0658f5521e31fc917b87733fe2674bc980d25e3791e6e00dfdc6",
+  "sha256": "c6f1e1f4834a4142ab5f6e16befac2982ea96986151abede506d4e563cbfbcc0",
+  "method": "native-runtime",
+  "flow": "passed",
+  "passedTests": 1,
+  "captureMethod": "XCUIScreen",
+  "testSource": "0dda5068aee4c6ba71c4dc8c62d837fd10fb36df6caae2e0bde64370a5181f43"
+}

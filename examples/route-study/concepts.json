@@ -1,0 +1,448 @@
+{
+  "concepts": [
+    {
+      "id": "time",
+      "name": "Quỹ thời gian",
+      "thesis": "Bắt đầu từ giới hạn thực tế.",
+      "audience": "Người đi bộ trước giờ làm",
+      "task": "Chọn và lưu tuyến",
+      "navigation": "Chọn thời gian → kết quả → chi tiết",
+      "interaction": "Lọc theo giới hạn phút",
+      "strengths": "Loại phương án quá dài ngay.",
+      "tradeoffs": "Thêm một bước nếu đã biết tuyến.",
+      "constraints": "Dữ liệu cố định, không GPS, không lưu vĩnh viễn.",
+      "accessibility": "Giữ nhãn và đơn vị khi tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "Bạn có bao lâu?",
+          "layout": "choice",
+          "body": "Chọn thời gian tối đa cho chuyến đi.",
+          "actions": [
+            {
+              "label": "25 phút",
+              "to": "short",
+              "detail": "1 tuyến"
+            },
+            {
+              "label": "30 phút",
+              "to": "medium",
+              "detail": "2 tuyến"
+            },
+            {
+              "label": "60 phút",
+              "to": "all",
+              "detail": "3 tuyến"
+            }
+          ],
+          "refs": [
+            "transit"
+          ],
+          "rationale": "Giới hạn thời gian là quyết định đầu tiên."
+        },
+        {
+          "id": "short",
+          "title": "Trong 25 phút",
+          "layout": "list",
+          "body": "Chọn tuyến để xem chi tiết.",
+          "actions": [
+            {
+              "label": "Bờ sông",
+              "to": "river",
+              "detail": "24 phút   ·   2,1 km   ·   ↑ 8 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Lọc trước khi xem."
+        },
+        {
+          "id": "medium",
+          "title": "Trong 30 phút",
+          "layout": "list",
+          "body": "Chọn tuyến để xem chi tiết.",
+          "actions": [
+            {
+              "label": "Bờ sông",
+              "to": "river",
+              "detail": "24 phút   ·   2,1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Vườn cây",
+              "to": "garden",
+              "detail": "30 phút   ·   2,6 km   ·   ↑ 12 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Lọc trước khi xem."
+        },
+        {
+          "id": "all",
+          "title": "Trong 60 phút",
+          "layout": "list",
+          "body": "Chọn tuyến để xem chi tiết.",
+          "actions": [
+            {
+              "label": "Bờ sông",
+              "to": "river",
+              "detail": "24 phút   ·   2,1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Vườn cây",
+              "to": "garden",
+              "detail": "30 phút   ·   2,6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "Đồi thông",
+              "to": "hill",
+              "detail": "48 phút   ·   3,4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Lọc trước khi xem."
+        },
+        {
+          "id": "river",
+          "title": "Bờ sông",
+          "layout": "detail",
+          "body": "24 phút   ·   2,1 km   ·   Leo 8 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-river",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Bờ sông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "garden",
+          "title": "Vườn cây",
+          "layout": "detail",
+          "body": "30 phút   ·   2,6 km   ·   Leo 12 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Vườn cây đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "hill",
+          "title": "Đồi thông",
+          "layout": "detail",
+          "body": "48 phút   ·   3,4 km   ·   Leo 95 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Đồi thông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        }
+      ]
+    },
+    {
+      "id": "browse",
+      "name": "Sổ tuyến",
+      "thesis": "Người quen địa điểm có thể tìm theo tên.",
+      "audience": "Người đi bộ trước giờ làm",
+      "task": "Chọn và lưu tuyến",
+      "navigation": "Danh sách → chi tiết",
+      "interaction": "Chọn trực tiếp",
+      "strengths": "Ít bước, dễ quét.",
+      "tradeoffs": "Cần tự kiểm tra thời lượng.",
+      "constraints": "Dữ liệu cố định, không GPS, không lưu vĩnh viễn.",
+      "accessibility": "Giữ nhãn và đơn vị khi tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "Chọn tuyến",
+          "layout": "list",
+          "body": "3 tuyến gần đây",
+          "actions": [
+            {
+              "label": "Bờ sông",
+              "to": "river",
+              "detail": "24 phút   ·   2,1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "Vườn cây",
+              "to": "garden",
+              "detail": "30 phút   ·   2,6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "Đồi thông",
+              "to": "hill",
+              "detail": "48 phút   ·   3,4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "browse"
+          ],
+          "rationale": "Tên là khóa nhận diện."
+        },
+        {
+          "id": "river",
+          "title": "Bờ sông",
+          "layout": "detail",
+          "body": "24 phút   ·   2,1 km   ·   Leo 8 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-river",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Bờ sông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "garden",
+          "title": "Vườn cây",
+          "layout": "detail",
+          "body": "30 phút   ·   2,6 km   ·   Leo 12 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Vườn cây đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "hill",
+          "title": "Đồi thông",
+          "layout": "detail",
+          "body": "48 phút   ·   3,4 km   ·   Leo 95 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Đồi thông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "Đặt cạnh nhau",
+      "thesis": "Cân nhắc độ dốc khi thời lượng tương tự.",
+      "audience": "Người đi bộ trước giờ làm",
+      "task": "Chọn và lưu tuyến",
+      "navigation": "Bảng so sánh → chi tiết",
+      "interaction": "Đối chiếu từng thuộc tính",
+      "strengths": "So thời lượng với độ leo.",
+      "tradeoffs": "Cần nhiều chiều ngang.",
+      "constraints": "Dữ liệu cố định, không GPS, không lưu vĩnh viễn.",
+      "accessibility": "Giữ nhãn và đơn vị khi tăng cỡ chữ.",
+      "screens": [
+        {
+          "id": "start",
+          "title": "So sánh tuyến",
+          "layout": "compare",
+          "body": "Thời gian đi bộ và độ leo.",
+          "actions": [
+            {
+              "label": "24 phút",
+              "to": "river",
+              "detail": "Bờ sông\n2,1 km   ·   ↑ 8 m"
+            },
+            {
+              "label": "30 phút",
+              "to": "garden",
+              "detail": "Vườn cây\n2,6 km   ·   ↑ 12 m"
+            },
+            {
+              "label": "48 phút",
+              "to": "hill",
+              "detail": "Đồi thông\n3,4 km   ·   ↑ 95 m"
+            }
+          ],
+          "refs": [
+            "custom"
+          ],
+          "rationale": "Ưu tiên một chỉ số cho mỗi phương án."
+        },
+        {
+          "id": "river",
+          "title": "Bờ sông",
+          "layout": "detail",
+          "body": "24 phút   ·   2,1 km   ·   Leo 8 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-river",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-river",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Bờ sông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "garden",
+          "title": "Vườn cây",
+          "layout": "detail",
+          "body": "30 phút   ·   2,6 km   ·   Leo 12 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-garden",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-garden",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Vườn cây đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        },
+        {
+          "id": "hill",
+          "title": "Đồi thông",
+          "layout": "detail",
+          "body": "48 phút   ·   3,4 km   ·   Leo 95 m",
+          "actions": [
+            {
+              "label": "Lưu tuyến",
+              "to": "saved-hill",
+              "detail": ""
+            }
+          ],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Xác nhận trước khi lưu."
+        },
+        {
+          "id": "saved-hill",
+          "title": "Đã lưu",
+          "layout": "result",
+          "body": "Đồi thông đã được thêm vào danh sách.",
+          "actions": [],
+          "refs": [
+            "detail"
+          ],
+          "rationale": "Hiển thị chính xác tuyến đã chọn."
+        }
+      ]
+    }
+  ]
+}

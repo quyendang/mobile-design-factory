@@ -1,0 +1,32 @@
+# Bắt đầu với Mobile Design Factory
+
+[README tiếng Anh](../README.md) · [Hướng dẫn đầy đủ](guide.md) · [Claude Desktop](claude-desktop.md)
+
+MDF giúp bạn thử nhiều cách hoàn thành cùng một tác vụ, chọn phương án phù hợp rồi dựng prototype SwiftUI hoặc Jetpack Compose trong thư mục riêng. MDF đọc dự án gốc và lưu dữ liệu thiết kế trên máy.
+
+## Thử ngay với dữ liệu mẫu
+
+Cần Python 3.12 trở lên và SQLite hỗ trợ FTS5. Tải [MDF-1.0.0.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.0/MDF-1.0.0.zip), giải nén rồi mở Terminal trong thư mục `MDF`.
+
+```sh
+python3 scripts/studies.py
+open reports/Concepts.html
+```
+
+Thử chọn **30 min → Orchard → Save walk**. Chuyển sang Ledger hoặc Tasks để xem hai ví dụ tiếng Việt. Các lựa chọn trên bảng mẫu chỉ tồn tại khi trang đang mở.
+
+## Cài đặt và sử dụng
+
+Nếu máy đã có cả hai CLI, chạy các lệnh dưới đây. Bạn có thể thay `both` bằng `codex` hoặc `claude` để cài riêng.
+
+```sh
+python3 scripts/install.py install --host both
+export PATH="$HOME/.local/bin:$PATH"
+mdf doctor
+```
+
+Mở phiên mới trong dự án. Với Claude Code, gọi `/mdf:design`. Với Codex, yêu cầu dùng skill `mdf-design`.
+
+> Dùng MDF ở Guided Mode. Phân tích dự án này và đề xuất ba hướng UX khác nhau. Giữ nguyên nghiệp vụ, ưu tiên giao diện native, hiện đại và tối giản. Trả lời bằng tiếng Việt. Chờ tôi chọn trước khi dựng prototype.
+
+Dùng `mdf resume` để tiếp tục và `mdf review` để xem ảnh, ghim nhận xét hoặc duyệt phiên bản. Lệnh `mdf backup` sao lưu tất cả dự án trong vùng dữ liệu hiện tại. Giữ riêng URL của Studio, bản sao lưu và bản xuất HTML đầy đủ. Dùng `mdf export --redact` để xuất số liệu tóm tắt.

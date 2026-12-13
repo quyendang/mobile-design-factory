@@ -1,0 +1,73 @@
+{
+  "capture": "164fc5c9043ac8287533373380345867f3ddfef9f0395d917344066fcd849329",
+  "source": "69543af56780235068dbb746a4fc4a849b071c8591892146e838e8655d6bb7fb",
+  "intentToCode": "Chọn thời lượng rồi so tuyến, xác nhận lưu qua NavigationStack.",
+  "codeToRender": "Đã kiểm tra màn đích và quay về danh sách qua XCUITest.",
+  "alignment": "Các hàng thẳng theo nhóm.",
+  "hierarchy": "Thời lượng đứng trước số tuyến, có ba mức.",
+  "platform": "Dùng tiêu đề và bảng kéo của iOS.",
+  "usability": "Bảng đã lưu chứa đúng Vườn cây, có nút Xong.",
+  "contrast": "Nhãn chính đọc được trong các ảnh đã xem. Không đo mọi chữ.",
+  "accessibility": true,
+  "noClipping": true,
+  "matchesBrief": true,
+  "researchValid": true,
+  "scores": {
+    "visual": {
+      "score": 8,
+      "reason": "Phân cấp rõ, khoảng trống dưới danh sách ngắn còn lớn.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "platform": {
+      "score": 9,
+      "reason": "Thanh điều hướng và bảng kéo hệ thống.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "ux": {
+      "score": 9,
+      "reason": "Tác vụ chính đạt qua kiểm thử, chưa kiểm mọi nhánh.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "consistency": {
+      "score": 9,
+      "reason": "Đơn vị và thứ tự nhất quán.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "originality": {
+      "score": 8,
+      "reason": "Có hình vẽ theo tuyến, góc nhìn quen thuộc.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "feasibility": {
+      "score": 9,
+      "reason": "Đã biên dịch và chạy trong lab.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    },
+    "accessibility": {
+      "score": 8,
+      "reason": "Giữ chữ và đơn vị, chưa kiểm VoiceOver.",
+      "evidence": "v17-step2-screen.png và các ảnh trong frames"
+    }
+  },
+  "captures": {
+    "v17-screen.png": "164fc5c9043ac8287533373380345867f3ddfef9f0395d917344066fcd849329",
+    "v17-step1-screen.png": "b24e2e1ec8d115925b68f958e89d123d6871ac17d7c05ceda28d9dbfdaade8ef",
+    "v17-step2-screen.png": "2483bed4f20dae1c1043178751d1fcbc0290da936abbc5c6107cc0dfc9394ca2",
+    "v17-step3-screen.png": "1f94c7083fdb724239091c7859bbb82781468f629e2090a611c8dc0942005aa9",
+    "v16-screen.png": "91635ab9583548dc1593a1dcc81101ad74b67d2409c41965ee79558196c28fb0",
+    "v16-step1-screen.png": "f70a5f69291ae3c5a7d0e9ba1778861bb8fa61ed52f6b8a7d75ef0b512e65a7b",
+    "v16-step2-screen.png": "a697ea9d79b090c2ee0f5c661efcc809eb37c484efec11727a0936abe1474340",
+    "v16-step3-screen.png": "9e1af7f37edb751c90e7d6a1b91441b360b6817ab6fed0dc0ea9be16d9d00025",
+    "v15-screen.png": "d79a81cc0be1afc106bbcc8edf12a87333076bf1288779e8cd71dccca8e6c04b",
+    "v15-step1-screen.png": "9e3017788a6bc211244142c85842057e55118704194cdfefeefa1fd92735b76a",
+    "v15-step2-screen.png": "1cf59d86f18ed39e8787467c3c39b6f2e5870f21019127076a0c5b28f9492ee0",
+    "v15-step3-screen.png": "42cbab0e574aa31c31dc141aec42751bd3407b58db609303e19c9161f6d53b03",
+    "v14-screen.png": "069ae86f46bdd0ef2cad6c592934089fc2b9ad43c0dbfbdb518ee6a4ecf7fdc8",
+    "v14-step1-screen.png": "839483a01c1a3fc28de8e813e9fe586723a7b8ddaf33d606480742a7ee19e0e6",
+    "v14-step2-screen.png": "01b0d5e9da2f84d8354b0f380c07086b34112ffe40c75975ba594e09f362f71c",
+    "v14-step3-screen.png": "0220fac5775a861a668c45bea9c1f6b86191a538f443c2e97fae04460742c758"
+  },
+  "total": 86.0,
+  "blockers": [],
+  "heuristic": true
+}
