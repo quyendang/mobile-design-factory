@@ -47,6 +47,7 @@ class Orchestration(TestCase):
         self.run_cli("design","--mode","quick","--budget","6",fail=True)
         a=self.run_cli("design","--mode","quick","--budget","2")
         self.assertEqual(a["options"]["count"],1)
+        fixtures.choose_provider(self)
         self.run_cli("references",data=fixtures.EVIDENCE,fail=True)
         b=self.run_cli("extend","--seconds","60")
         self.assertGreater(b["workflow"]["remaining"]["seconds"],1800)
@@ -60,6 +61,7 @@ class Orchestration(TestCase):
         def approve(s,phase,*extra):
             return self.run_cli("approve",phase,"--run",s["runId"],"--revision",str(s["revision"]),"--reason","fixture",*extra)
         approve(a,"brief")
+        fixtures.choose_provider(self)
         self.run_cli("references",data=fixtures.EVIDENCE)
         b=self.run_cli("concepts",data=fixtures.FLOWS)
         approve(b,"selection","--concept","time")

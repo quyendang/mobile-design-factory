@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.1 · Mobbin access
+
+- Check the active host before accepting live references in Guided, Auto and Quick.
+- Ask about setup, sign-in or alternative sources when access is unavailable. Preserve the pending question across restarts.
+- Require an explicit skip for the current research or at least one inspected Mobbin screen. Preserve older completed research.
+
 ## 1.0.0 · First public release
 
 - Explore native mobile workflows with one local CLI and plugins for Codex and Claude Code.

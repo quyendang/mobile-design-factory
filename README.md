@@ -4,7 +4,7 @@
 
 **Explore several ways to solve a mobile UX problem, then run the strongest idea as a native app.** MDF connects Codex or Claude Code to a local CLI, an interactive review workspace and isolated SwiftUI and Jetpack Compose labs.
 
-[Download v1.0.0](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.0) · [User guide](docs/guide.md) · [Claude Desktop](docs/claude-desktop.md) · [Tiếng Việt](docs/vi.md) · [MIT license](LICENSE)
+[Download v1.0.1](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.1) · [User guide](docs/guide.md) · [Claude Desktop](docs/claude-desktop.md) · [Tiếng Việt](docs/vi.md) · [MIT license](LICENSE)
 
 > Use MDF in Guided mode. Help a walker find and save a route before work in 30 minutes. Show me three different ways to choose a walk. Keep the app native, warm and minimal. Ask me before building a prototype.
 
@@ -28,7 +28,7 @@ On systems without the macOS `open` command, open `reports/Concepts.html` in a b
 
 ## Install for your AI host
 
-From the checkout after packaging, or from the extracted `MDF/` directory in [MDF-1.0.0.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.0/MDF-1.0.0.zip), run one install command. The corresponding host CLI must already be on your PATH.
+From the checkout after packaging, or from the extracted `MDF/` directory in [MDF-1.0.1.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-1.0.1.zip), run one install command. The corresponding host CLI must already be on your PATH.
 
 ```sh
 python3 scripts/install.py install --host codex
@@ -38,7 +38,7 @@ mdf --version
 mdf doctor
 ```
 
-Open a new host session in a project you want to analyze. Ask Codex to use **mdf-design**, or invoke **/mdf:design** in Claude Code. For Claude Desktop, [download the standalone starter](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.0/MDF-Desktop-1.0.0.zip) and follow the [folder setup](docs/claude-desktop.md). The host supplies reasoning and vision. MDF has no separate AI key. Host plans, research services and their usage limits still apply.
+Open a new host session in a project you want to analyze. Ask Codex to use **mdf-design**, or invoke **/mdf:design** in Claude Code. For Claude Desktop, [download the standalone starter](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-Desktop-1.0.1.zip) and follow the [folder setup](docs/claude-desktop.md). The host supplies reasoning and vision. MDF has no separate AI key. Host plans, research services and their usage limits still apply.
 
 ## From a brief to a decision
 
@@ -61,6 +61,10 @@ Open a new host session in a project you want to analyze. Ask Codex to use **mdf
 | Choose a walk and save it. | Inspect positive and negative contributions. | Reschedule an overdue task. |
 
 These are simulator and emulator captures. Ledger and Tasks retain Vietnamese sample content. The [native setup guide](docs/guide.md#native-labs) lists the supported runtimes, SDKs and limitations.
+
+### Mobbin access
+
+From 1.0.1, MDF checks Mobbin MCP in the current AI host before collecting references. If setup, login or plan access is missing, choose whether to resolve it or **skip Mobbin for this research**. MDF waits for your decision in all three modes. [See the access flow](docs/guide.md#check-mobbin-before-collecting-references).
 
 ## Work locally
 

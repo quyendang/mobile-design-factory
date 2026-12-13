@@ -2,6 +2,7 @@
 import hashlib
 import json
 import time
+from . import mobbin
 from .design import fields,require,validate_flow,wireframe
 from .storage import get,put,stamp
 
@@ -49,10 +50,19 @@ def describe(s):
     action=COMMAND[phase]
     status=s["status"]
     a=s["artifacts"]
+    decision=COMMAND[phase] if status=="awaiting_approval" else None
+    provider={}
     if phase=="brief" and "research-plan.json" not in a:
         action="research"
     if idx==3 and "research-plan.json" in a:
         idx,action=4,"references"
+        provider["mobbin"]=mobbin.instructions(s)
+        if mobbin.access(s)=="unchecked":
+            action="mobbin check"
+        elif mobbin.access(s) in mobbin.PROMPTS:
+            action=None
+            if status=="awaiting_input":
+                decision=mobbin.PROMPTS[mobbin.access(s)]
     if idx==8 and s["options"]["mode"]!="guided":
         action="select"
     if status in ("paused","cancelled","failed"):
@@ -81,7 +91,7 @@ def describe(s):
         if phase=="inspected" and i>2:
             stage="skipped"
         stages.append(dict(id=i,name=key,dependsOn=[i-1] if i else [],output=output,status=stage))
-    return dict(next=action,phaseIndex=idx,inputs=inputs,decision=COMMAND[phase] if status=="awaiting_approval" else None,
+    return dict(next=action,phaseIndex=idx,inputs=inputs,decision=decision,**provider,
                 remaining=budget,issues=blocked,stages=stages,checkpoint=digest(s))
 
 
@@ -109,6 +119,7 @@ def reset(s,target):
         for key in [*map(lambda x:x+".html",s.pop("concepts",[])),"concepts.json","diversity.json","comparison.json"]:
             s["artifacts"].pop(key,None)
     if idx==3:
+        s.pop("mobbin",None)
         for key in ("research-plan.json","references.json","design-dna.json","design-dna.md","coverage.json","preferences.json"):
             s["artifacts"].pop(key,None)
     if idx==12 and "v%d-capture.json"%s.get("version",0) in s["artifacts"]:

@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import time
-from . import workflow, preferences
+from . import workflow, preferences, mobbin
 import zipfile
 from .backup import backup,restore
 
@@ -45,6 +45,12 @@ def parser():
     q.add_argument("--handoff",action="store_true")
     for name in ("research","references","concepts","combine"):
         command(name)
+    q=command("mobbin")
+    q.add_argument("operation",choices=["check","skip"],help="Check via the active MCP host, or explicitly skip this research")
+    q.add_argument("--result",choices=mobbin.RESULTS,help="Observed MCP result from the active host")
+    q.add_argument("--run")
+    q.add_argument("--revision",type=int)
+    q.add_argument("--confirmed",action="store_true",help="The user explicitly chose other sources")
     q=command("rate")
     q.add_argument("reference")
     q.add_argument("vote",choices=("like","dislike","neutral"))
@@ -230,6 +236,8 @@ def execute(a,db,home,root):
             s["approvals"].append(dict(phase=a.phase,revision=a.revision,reason=a.reason,at=stamp(),concept=a.concept or s.get("selected"),checkpoint=workflow.digest(s)))
         if command=="approve" and a.phase=="brief":
             s.update(phase="research",status="pending")
+        elif command=="mobbin":
+            mobbin.handle(a,s)
         elif command=="rate":
             from .research import rate
             rate(home,s,a.reference,a.vote,a.note)

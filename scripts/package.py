@@ -36,7 +36,7 @@ def package(out):
         shutil.copy(ROOT/"LICENSE",plugin/"LICENSE")
         (plugin/"README.md").write_text("""# Mobile Design Factory
 
-Use the shared MDF command line tool with Python 3.12 or newer. Install the CLI before opening a new host session. Request MDF for an iOS SwiftUI or Android Compose project. Start in guided mode and verify the product summary before proceeding. The tool writes design data to MDF_HOME, separately from your source tree. Native rendering needs the relevant SDK and permission to use a dedicated simulator or emulator. Mobbin screen observations require a connected host. No direct API calls.
+Use the shared MDF command line tool with Python 3.12 or newer. Install the CLI before opening a new host session. Request MDF for an iOS SwiftUI or Android Compose project. Start in guided mode and verify the product summary before proceeding. The tool writes design data to MDF_HOME, separately from your source tree. Native rendering needs the relevant SDK and permission to use a dedicated simulator or emulator. Verify Mobbin in the active host before research. Wait for explicit user consent to skip it and use other sources. No direct API calls.
 """)
         listing=dict(name="mdf-local")
         if host=="claude":

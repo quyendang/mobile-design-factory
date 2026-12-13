@@ -11,6 +11,7 @@ class Research(TestCase):
             self.project=fixtures.ROOT/"examples"/product
             data=json.loads((self.project.parent/(product.lower()+"-study")/"evidence.json").read_text())
             self.run_cli("design","--mode","auto","--brief","Private internal 812")
+            fixtures.choose_provider(self)
             s=self.run_cli("references",data=data)
             def read(name):
                 return json.loads((self.home/s["artifacts"][name]["path"]).read_text())
@@ -25,5 +26,6 @@ class Research(TestCase):
         self.run_cli("design","--mode","auto")
         data=json.loads(json.dumps(fixtures.EVIDENCE))
         data["dna"]["mapping"]=[dict(ref="ghost",principle="list",native="List")]
+        fixtures.choose_provider(self)
         self.run_cli("references",data=data,fail=True)
         self.assertNotIn("coverage.json",self.run_cli("status")["artifacts"])

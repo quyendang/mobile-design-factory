@@ -14,6 +14,7 @@ class AndroidLab(TestCase):
         self.project=fixtures.ROOT/"examples/Tasks"
         study=self.project.parent/"tasks-study"
         self.run_cli("design","--mode","auto")
+        fixtures.choose_provider(self)
         self.run_cli("references",data=json.loads((study/"evidence.json").read_text()))
         self.run_cli("concepts",data=json.loads((study/"concepts.json").read_text()))
         self.run_cli("select","--concept","inbox","--reason","fixture")

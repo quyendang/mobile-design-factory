@@ -6,7 +6,7 @@ MDF giúp bạn thử nhiều cách hoàn thành cùng một tác vụ, chọn p
 
 ## Thử ngay với dữ liệu mẫu
 
-Cần Python 3.12 trở lên và SQLite hỗ trợ FTS5. Tải [MDF-1.0.0.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.0/MDF-1.0.0.zip), giải nén rồi mở Terminal trong thư mục `MDF`.
+Cần Python 3.12 trở lên và SQLite hỗ trợ FTS5. Tải [MDF-1.0.1.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-1.0.1.zip), giải nén rồi mở Terminal trong thư mục `MDF`.
 
 ```sh
 python3 scripts/studies.py
@@ -30,3 +30,9 @@ Mở phiên mới trong dự án. Với Claude Code, gọi `/mdf:design`. Với 
 > Dùng MDF ở Guided Mode. Phân tích dự án này và đề xuất ba hướng UX khác nhau. Giữ nguyên nghiệp vụ, ưu tiên giao diện native, hiện đại và tối giản. Trả lời bằng tiếng Việt. Chờ tôi chọn trước khi dựng prototype.
 
 Dùng `mdf resume` để tiếp tục và `mdf review` để xem ảnh, ghim nhận xét hoặc duyệt phiên bản. Lệnh `mdf backup` sao lưu tất cả dự án trong vùng dữ liệu hiện tại. Giữ riêng URL của Studio, bản sao lưu và bản xuất HTML đầy đủ. Dùng `mdf export --redact` để xuất số liệu tóm tắt.
+
+## Kiểm tra Mobbin trước khi thu thập tham chiếu
+
+Từ bản 1.0.1, MDF yêu cầu Codex hoặc Claude Code kiểm tra Mobbin MCP trong phiên đang dùng. Nếu chưa cài, MDF hỏi bạn có muốn cài hoặc bật MCP. Nếu chưa đăng nhập, MDF đề nghị kết nối tài khoản. Khi gói hiện tại không cho phép dùng Mobbin, bạn có thể đổi tài khoản hoặc chọn **Bỏ qua Mobbin cho lần nghiên cứu này**. MDF không tự nâng cấp gói hay tự thử lại truy vấn tính phí.
+
+Sau khi bạn chọn bỏ qua, MDF dùng ảnh sản phẩm công khai, Apple HIG, Material Design hoặc ảnh bạn cho phép sử dụng. Nếu chưa có câu trả lời, MDF vẫn chờ kể cả khi mở lại phiên. Lựa chọn này không áp dụng cho dự án sau.

@@ -16,11 +16,11 @@ The reference environment is macOS. The CLI uses POSIX tools and paths. Windows 
 
 ### Install from a release
 
-Download `MDF-1.0.0.zip` and `SHA256SUMS` from [the same release](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.0). In the download directory, verify the bundle before extracting to a fresh folder.
+Download `MDF-1.0.1.zip` and `SHA256SUMS` from [the same release](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.1). In the download directory, verify the bundle before extracting to a fresh folder.
 
 ```sh
-grep '  MDF-1.0.0.zip$' SHA256SUMS | shasum -a 256 -c -
-unzip MDF-1.0.0.zip
+grep '  MDF-1.0.1.zip$' SHA256SUMS | shasum -a 256 -c -
+unzip MDF-1.0.1.zip
 cd MDF
 python3 scripts/install.py install --host both
 export PATH="$HOME/.local/bin:$PATH"
@@ -63,6 +63,26 @@ mdf approve brief --run RUN_ID --revision NUMBER --reason "Time is the main cons
 The CLI validates data, saves state and runs tools. The host supplies research observations, UX hypotheses, design choices and critique. Running `mdf research` alone creates a plan. For real work, ask the host to view authorized sources and submit observations through `mdf references`. Inspect the coverage report for gaps. See the [host workflow](../skills/mdf-design/references/workflow.md) for JSON inputs and approval commands.
 
 Prefer official platform guidance, real product screens and authorized local material. With Mobbin MCP, use an authorized host session and generic queries. Confirm credit use first. MDF accepts observations and canonical screen links for supported iOS and web sources. It does not bundle restricted images. Check Android decisions against Material guidance separately.
+
+## Check Mobbin before collecting references
+
+Starting with 1.0.1, Guided, Auto and Quick pause before accepting references. In Guided mode, review the brief first. Codex or Claude Code checks for Mobbin MCP and verifies access in the active session. The local CLI cannot authenticate on behalf of the host. Tool discovery alone does not establish permission to search.
+
+| What the host finds | Your choices |
+| --- | --- |
+| MCP missing or disabled | Install or enable it through [Mobbin setup](https://mobbin.com/mcp), or skip |
+| Missing or expired sign-in | Sign in through the host or skip |
+| Account, plan or usage restriction | Change accounts, wait for access or skip |
+| Connection error or no useful screens | Recheck, change the query or skip |
+| Relevant screen observed | Use the observed screen alongside other references |
+
+You can say **Skip Mobbin for this research** at any time before submitting evidence. This allows official guidance, public product screens and authorized local images. MDF still requires viewed product evidence. There is no automatic change of plan or paid retry. The host asks before using credits. Reopen the same project and use `mdf resume` after setup. A new run or `mdf rerun research` requires a fresh decision.
+
+### CLI integration
+
+Read `mdf next --json` and inspect `workflow.mobbin`. The read-only `mdf mobbin check` returns host instructions and the last recorded status. The host reports a live result using `mdf mobbin check --result RESULT --run ID --revision N`. See [allowed results and questions](../skills/mdf-design/references/mobbin.md). When status is `awaiting_input`, present `workflow.decision` and wait. Only after an explicit opt-out, use `mdf mobbin skip --confirmed --run ID --revision N` with the current run and revision. The coverage report includes the decision and number of Mobbin screens. Never pass login credentials or raw error messages.
+
+The bundled offline examples replay fixed sample decisions and do not contact Mobbin.
 
 ## Walk through Trails
 

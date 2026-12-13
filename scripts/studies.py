@@ -19,7 +19,9 @@ def build(home):
             return json.loads(subprocess.check_output([str(ROOT/"dist/mdf"),*args,"--project",str(ROOT/"examples"/product)],
                 env=dict(os.environ,MDF_HOME=str(home)),input=data))
         s=run("design","--mode","auto","--brief",goal)
-        run("research")
+        # The bundled study deliberately replays only offline sample inputs.
+        state=run("research")
+        run("mobbin","skip","--confirmed","--run",state["runId"],"--revision",str(state["revision"]))
         run("references",data=(path/"evidence.json").read_bytes())
         s=run("concepts",data=(path/"concepts.json").read_bytes())
         def read(key):

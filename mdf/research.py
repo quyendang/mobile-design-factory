@@ -46,6 +46,7 @@ def index(home,s,refs,dna):
         warnings.append("no explicit component mappings")
     put(home,s,"coverage.json",dict(products=apps,images=len(refs),mapped=sorted({m["ref"] for m in mappings}),
                                    limitations=warnings,verification="host-observed",
+                                   mobbinDecision=s["mobbin"],
                                    mobbin=sum(r["provider"]=="mobbin" for r in refs)))
 
 

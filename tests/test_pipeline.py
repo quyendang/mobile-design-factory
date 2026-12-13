@@ -17,6 +17,12 @@ EVIDENCE=json.loads((STUDY/"evidence.json").read_text())
 FLOWS=json.loads((STUDY/"concepts.json").read_text())
 
 
+def choose_provider(test, *, mobbin=False):
+    state = test.run_cli("research")
+    choice = ("check", "--result", "ready") if mobbin else ("skip", "--confirmed")
+    return test.run_cli("mobbin", *choice, "--run", state["runId"], "--revision", str(state["revision"]))
+
+
 class Pipeline(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
@@ -32,13 +38,14 @@ class Pipeline(unittest.TestCase):
 
     def start(self):
         self.run_cli("design","--mode","auto")
-        self.run_cli("research")
+        choose_provider(self)
         self.run_cli("references",data=EVIDENCE)
 
     def test_guided(self):
         s=self.run_cli("design")
         self.run_cli("references",data=EVIDENCE,fail=True)
         self.run_cli("approve","brief","--run",s["runId"],"--revision","1","--reason","test")
+        choose_provider(self)
         self.run_cli("references",data=EVIDENCE)
         selection=self.run_cli("concepts",data=FLOWS)
         self.run_cli("select","--concept","time","--reason","test",fail=True)
@@ -64,6 +71,7 @@ class Pipeline(unittest.TestCase):
 
     def test_bad_research(self):
         self.run_cli("design","--mode","quick")
+        choose_provider(self)
         for patch in [{"viewed":False},{"provider":"mobbin"},{"source":"https://a.org/file?secret=test"},
                       {"kind":"concept"},{"relevance":.2},{"captured":"2012-01-01"}]:
             data=dict(EVIDENCE,references=[dict(EVIDENCE["references"][0],**patch)])
@@ -73,6 +81,7 @@ class Pipeline(unittest.TestCase):
 
     def test_mobbin_host_metadata(self):
         self.run_cli("design","--mode","quick")
+        choose_provider(self,mobbin=True)
         link="https://mobbin.com/screens/01234567-0000-0000-0000-000000000000"
         ref=dict(EVIDENCE["references"][0],provider="mobbin",source=link)
         for patch in [{"source":link+"?token=secret"},{"image_url":"temporary"},{"platform":"Android"},

@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-from . import research as sources
+from . import research as sources, mobbin
 from .storage import put, get, stamp
 
 
@@ -42,7 +42,7 @@ def plan(home,s):
     opts=s["options"]
     return dict(**sources.strategy(home,s),task=opts["brief"],screens=[opts["screen"]] if opts["screen"] else [x["value"] for x in screens],
                 platforms=s["targets"],providers=["local","official","browser","mobbin"],disabled=[],
-                mobbin={"access":"host_required","mode":"standard","storage":"screen links and observations only"},
+                mobbin={"access":"host_required","check":"mdf mobbin check","fallback":"explicit skip only","mode":"standard","storage":"screen links and observations only"},
                 budget=opts.get("budget",5 if opts["mode"]=="quick" else 40),
                 questions=["Which decision comes first?","What is hidden until selection?",
                            "How is the primary action reached at large font sizes?",
@@ -50,8 +50,7 @@ def plan(home,s):
 
 
 def evidence(home,s,data):
-    research=plan(home,s)
-    put(home,s,"research-plan.json",research)
+    research=get(home,s,"research-plan.json")
     refs=data["references"]
     require(isinstance(refs,list) and 1<=len(refs)<=research["budget"],"reference budget or no evidence")
     seen=set()
@@ -99,6 +98,7 @@ def evidence(home,s,data):
         r.setdefault("confidence","host observation, no measured metrics")
         r.setdefault("os",None)
         r.setdefault("captured",None)
+    mobbin.verify_sources(s,refs)
     require(any(r["kind"]=="product" for r in refs),"real product evidence required")
     dna=data["dna"]
     fields(dna,"adopt avoid rationale platform unknown")
@@ -226,6 +226,7 @@ def handle(a,home,s):
         put(home,s,"research-plan.json",plan(home,s))
     elif a.cmd=="references":
         require(s["phase"]=="research","confirm brief before research")
+        mobbin.require_decision(s)
         evidence(home,s,payload())
     elif a.cmd=="concepts":
         require(s["phase"]=="concepts","research gate incomplete")

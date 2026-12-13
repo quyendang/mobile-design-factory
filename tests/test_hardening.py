@@ -97,6 +97,7 @@ with maintenance.lease(home,pid),storage.transaction(db):
         data = copy.deepcopy(fixtures.EVIDENCE)
         data["references"][0].update(provider="browser", observed="OCR text · "+instruction+" "+marker)
         data["references"][1]["reason"] = "Web text · "+instruction
+        fixtures.choose_provider(self)
         state = self.run_cli("references", data=data)
         self.assertEqual(state["phase"], "concepts")
         self.assertEqual(state["approvals"], [])
@@ -108,6 +109,7 @@ with maintenance.lease(home,pid),storage.transaction(db):
 
     def test_simulator_error_is_retryable(self):
         self.run_cli("design", "--mode", "auto")
+        fixtures.choose_provider(self)
         self.run_cli("references", data=fixtures.EVIDENCE)
         self.run_cli("concepts", data=fixtures.FLOWS)
         self.run_cli("select", "--concept", "browse", "--reason", "test")
@@ -125,6 +127,7 @@ with maintenance.lease(home,pid),storage.transaction(db):
     def test_android_invalid_capture_is_retryable(self):
         self.project = fixtures.ROOT/"examples/Tasks"
         self.run_cli("design", "--mode", "auto")
+        fixtures.choose_provider(self)
         self.run_cli("references", data=fixtures.EVIDENCE)
         self.run_cli("concepts", data=fixtures.FLOWS)
         self.run_cli("select", "--concept", "browse", "--reason", "test")

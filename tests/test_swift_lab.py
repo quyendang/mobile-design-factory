@@ -14,6 +14,7 @@ class SwiftLab(TestCase):
         def load(file):
             return json.loads((directory/(file+".json")).read_text())
         self.run_cli("design","--mode","auto")
+        fixtures.choose_provider(self)
         self.run_cli("references",data=load("evidence"))
         self.run_cli("concepts",data=load("concepts"))
         if name=="route":
