@@ -69,7 +69,7 @@ class MobbinGate(TestCase):
                    source="https://mobbin.com/screens/01234567-0000-0000-0000-000000000000")
         self.run_cli("references", data=dict(fixtures.EVIDENCE, references=[ref]), fail=True)
         s = self.run_cli("references", data=fixtures.EVIDENCE)
-        self.assertEqual(s["phase"], "concepts")
+        self.assertEqual((s["phase"], s["status"]), ("board", "awaiting_approval"))
         coverage = json.loads((self.home / s["artifacts"]["coverage.json"]["path"]).read_text())
         self.assertEqual(coverage["mobbin"], 0)
         self.assertEqual(coverage["mobbinDecision"]["previous"], "plan")

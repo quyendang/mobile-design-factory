@@ -68,7 +68,7 @@ class SwiftLab(TestCase):
     def test_variant_requires_verified_capture(self):
         self.study("route","time-compare")
         self.run_cli("variant",fail=True)
-        self.run_cli("prototype")
+        self.run_cli("prototype","--tokens",data=fixtures.ACCENT)
         self.run_cli("variant",fail=True)
         self.assertEqual(self.run_cli("status")["version"],1)
 

@@ -10,6 +10,9 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -42,21 +45,9 @@ private fun Entry(title: String, detail: String, schedule: Boolean, onClick: () 
         headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
         supportingContent = { if (detail.isNotBlank()) Text(detail, color = if (schedule) colors.error else colors.onSurfaceVariant) },
         leadingContent = if (schedule) {{ CalendarMark(colors.error, Modifier.size(24.dp)) }} else null,
-        trailingContent = { Text("›", Modifier.clearAndSetSemantics {}, color = colors.onSurfaceVariant, style = MaterialTheme.typography.headlineSmall) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         modifier = modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = gap/2)
     )
-}
-
-@Composable
-private fun NavBack(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val tint = MaterialTheme.colorScheme.onSurface
-    IconButton(onClick = onClick, modifier = modifier.semantics { contentDescription = label }) {
-        Canvas(Modifier.size(24.dp)) {
-            val a = size.width / 24
-            drawLine(tint, Offset(4*a,12*a), Offset(20*a,12*a), 2*a, StrokeCap.Round)
-            for (y in listOf(4,20)) drawLine(tint, Offset(4*a,12*a), Offset(12*a,y*a), 2*a, StrokeCap.Round)
-        }
-    }
 }
 
 @Composable
@@ -70,6 +61,7 @@ private fun Confirmation(modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,17 +88,26 @@ class MainActivity : ComponentActivity() {
                 val result = actions.length() == 0
                 val back = { path = if (result) arrayListOf(root) else ArrayList(path.dropLast(1)) }
                 BackHandler(enabled = path.size > 1, onBack = back)
-                Scaffold { padding ->
+                Scaffold(topBar = {
+                    if (path.size > 1) {
+                        TopAppBar(
+                            title = { Text(node.getString("title"), Modifier.semantics { heading() }) },
+                            navigationIcon = {
+                                IconButton(onClick = back) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                                }
+                            }
+                        )
+                    }
+                }) { padding ->
                     key(path.last()) {
                         Column(Modifier.padding(padding).fillMaxWidth().wrapContentWidth().widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = MDF_SPACE.dp, vertical = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(gap)) {
                             if (result) {
                                 Spacer(Modifier.height(36.dp))
                                 Confirmation(Modifier.size(68.dp))
-                            } else if (path.size > 1) {
-                                NavBack(if (schedule) "Quay lại" else "Back", back, Modifier.offset(x = (-12).dp))
-                            } else Spacer(Modifier.height(26.dp))
-                            Text(node.getString("title"), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Medium)
+                            }
+                            if (path.size == 1) Text(node.getString("title"), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Medium)
                             val body = node.optString("body")
                             val pending = (0 until actions.length()).map(actions::getJSONObject).filter { it.getString("to") !in moved }
                             if (schedule && path.size == 2 && !result) {

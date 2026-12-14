@@ -4,14 +4,14 @@ Use a local coding session that can open a folder, read project skills and run s
 
 ## Prepare the folder
 
-For the shortest path, extract [the desktop starter](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-Desktop-1.0.1.zip) and skip to **Open the starter**. From the source checkout or the extracted MDF release, run the following.
+For 1.1.0-dev.17, run these commands from the source checkout. If you already have the versioned folder, go to **Open the starter**.
 
 ```sh
 python3 scripts/package.py
 python3 scripts/desktop.py
 ```
 
-This creates a versioned folder such as `MDF-Desktop-1.0.1/` with a launcher, CLI, project skill, Trails and Tasks. It refuses to replace an existing folder. You can pass a fresh destination to `scripts/desktop.py`.
+This creates a versioned folder such as `MDF-Desktop-1.1.0-dev.17/` with a launcher, CLI, project skill, Trails and Tasks. It refuses to replace an existing folder. You can pass a fresh destination to `scripts/desktop.py`.
 
 ## Open the starter
 

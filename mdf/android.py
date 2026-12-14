@@ -21,6 +21,62 @@ def main():
     capture(args)
 
 
+def perform(step,nodes,adb):
+    """Route validated actions by Compose testTag, never by agent-supplied shell commands."""
+    from .design import require
+    kind=step["do"]
+    def matches(tag):
+        return [n for n in nodes if n.get("resource-id")==tag]
+    def bounds(tag):
+        found=matches(tag)
+        require(len(found)==1 and found[0].get("enabled")=="true","missing, ambiguous or disabled tag "+tag)
+        rect=found[0].get("bounds","")
+        require(re.fullmatch(r"\[\d+,\d+\]\[\d+,\d+\]",rect),"invalid bounds")
+        l,t,r,b=map(int,re.findall(r"\d+",rect))
+        require(r>l and b>t,"empty bounds")
+        return l,t,r,b
+    def send(*args):
+        adb("shell","input",*map(str,args))
+    if kind=="screenshot":
+        require(len(matches("screen."+step["screen"]))==1,"unexpected Compose screen "+step["screen"])
+        return
+    if kind=="expect":
+        found=matches(step["id"])
+        require(len(found)==int(step.get("exists",True)),"unexpected node count for "+step["id"])
+        if "label" in step:
+            require(found and step["label"] in (found[0].get("text"),found[0].get("content-desc")),"wrong label for "+step["id"])
+        return
+    if kind=="keyboard":
+        match=re.search(rb"mInputShown=(true|false)",adb("shell","dumpsys","input_method"))
+        require(match and (match[1]==b"true")==step.get("visible",True),"keyboard state not verified")
+        return
+    if kind=="back":
+        send("keyevent","KEYCODE_BACK")
+        return
+    l,t,r,b=bounds(step["id"])
+    x,y=(l+r)//2,(t+b)//2
+    if kind in ("tap","type"):
+        send("tap",x,y)
+        if kind=="type":
+            time.sleep(.5)
+            send("text",step["text"].replace(" ","%s"))
+        return
+    if kind=="adjust":
+        send("tap",min(r-1,l+int((r-l)*step["value"])),y)
+        return
+    dx,dy=x,y
+    if kind=="drag":
+        a,c,e,f=bounds(step["to"])
+        dx,dy=(a+e)//2,(c+f)//2
+    elif kind=="swipe":
+        u,v={"left":(-1,0),"right":(1,0),"up":(0,-1),"down":(0,1)}[step["direction"]]
+        dx,dy=x+u*(r-l)//3,y+v*(b-t)//3
+        x,y=2*x-dx,2*y-dy
+    else:
+        require(kind=="longPress","unknown Android action")
+    send("draganddrop" if kind=="drag" else "swipe",x,y,dx,dy,int(step.get("duration",.85 if kind=="longPress" else .35)*1000))
+
+
 def capture(args):
     lab=args.lab.resolve()
     avds=args.avd_home.resolve()
@@ -84,8 +140,22 @@ def capture(args):
             if not nodes:
                 raise RuntimeError("lab not visible")
             return nodes
-        for i,label in enumerate([*args.tap,None]):
+        steps=getattr(args,"steps",None)
+        if steps:
+            from .compose import validate_steps
+            from .sandbox import journey
+            journey(steps,single=True)
+            validate_steps(steps)
+        i=0
+        for step in steps or [{"label":label} for label in [*args.tap,None]]:
+            if step.get("do")=="unverified":
+                continue
             nodes=visible()
+            if steps:
+                perform(step,nodes,adb)
+                if step["do"]!="screenshot":
+                    continue
+            label=None if steps else step["label"]
             png=adb("exec-out","screencap","-p")
             if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png)<5000:
                 raise RuntimeError("invalid capture")
@@ -104,6 +174,7 @@ def capture(args):
             (dest/f"{i}.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2))
             if getattr(args,"verbose",True):
                 print(dest,i,meta["texts"],flush=True)
+            i+=1
             if label:
                 matches=[el for el in nodes if el.get("text")==label and el.get("enabled")=="true"]
                 if len(matches)!=1:
@@ -143,16 +214,22 @@ def render(home,state,args):
     plan=get(home,state,prefix+"test-path.json")
     flow=next(c for c in get(home,state,"concepts.json") if c["id"]==state["selected"])
     graph={n["id"]:n for n in flow["screens"]}
-    route=[flow["screens"][0]["id"],*plan["screens"]]
-    args.tap=[graph[key]["actions"][idx]["label"] for key,idx in zip(route,plan["path"])]
+    creative=plan.get("journey")=="creative"
+    args.steps=get(home,state,prefix+"journey.json")["steps"] if creative else None
+    route=plan["screens"] if creative else [flow["screens"][0]["id"],*plan["screens"]]
+    args.tap=[] if creative else [graph[key]["actions"][idx]["label"] for key,idx in zip(route,plan["path"])]
     args.verbose=False
-    args.verifySchedule=get(home,state,prefix+"mapping.json")["components"].get("category")=="schedule"
+    args.verifySchedule=not creative and get(home,state,prefix+"mapping.json")["components"].get("category")=="schedule"
     try:
         args.lab=assemble(home,state,prefix,getattr(args,"apk_sha256",None),getattr(args,"gradle_workflow",None))
         dest=capture(args)
         for i,key in enumerate(route):
             meta=json.loads((dest/f"{i}.json").read_text())
-            require(graph[key]["title"] in meta["texts"],"unexpected Android screen")
+            if creative:
+                meta.update(journeySha=state["artifacts"][prefix+"journey.json"]["sha256"],
+                            stepsPassed=sum(x["do"]!="unverified" for x in args.steps))
+            else:
+                require(graph[key]["title"] in meta["texts"],"unexpected Android screen")
             filename=prefix+(f"step{i}-" if i else "")
             meta.update(project=state["projectId"],run=state["runId"],concept=state["selected"],screen=key,
                         uiState=key,variant=prefix,flow="passed",step=i,designRevision=state["designRevision"],

@@ -1,0 +1,136 @@
+{
+ "files": {
+  "TrailsLab.swift": "import SwiftUI\nimport Charts\n\nstruct Route: Identifiable, Hashable {\n    let id: String\n    let name: String\n    let minutes: Int\n    let km: Double\n    let climb: Int\n    let profile: [Double]\n}\n\nlet routes = [\n    Route(id: \"river\", name: \"Bờ sông\", minutes: 24, km: 2.1, climb: 8, profile: [2, 3, 3, 4, 3, 5, 6, 5, 4, 4]),\n    Route(id: \"garden\", name: \"Vườn cây\", minutes: 30, km: 2.6, climb: 12, profile: [4, 5, 7, 9, 8, 10, 12, 9, 7, 6]),\n    Route(id: \"hill\", name: \"Đồi thông\", minutes: 55, km: 4.4, climb: 96, profile: [10, 18, 30, 46, 62, 80, 96, 70, 40, 20]),\n]\n\n@main\nstruct TrailsLab: App {\n    var body: some Scene { WindowGroup { RootView() } }\n}\n\nstruct RootView: View {\n    @State private var budget = 30.0\n    @State private var saved = Set<String>()\n    @State private var showSaved = false\n    private var fitting: [Route] { routes.filter { Double($0.minutes) <= budget } }\n\n    var body: some View {\n        NavigationStack {\n            List {\n                Section {\n                    LabeledContent(\"Thời gian bạn có\") {\n                        Text(\"\\(Int(budget)) phút\").monospacedDigit().contentTransition(.numericText())\n                    }\n                    Slider(value: $budget, in: 15...60, step: 5) {\n                        Text(\"Thời gian\")\n                    } minimumValueLabel: {\n                        Text(\"15\").font(.caption).foregroundStyle(.secondary)\n                    } maximumValueLabel: {\n                        Text(\"60\").font(.caption).foregroundStyle(.secondary)\n                    }\n                    .accessibilityIdentifier(\"budget\")\n                    .accessibilityValue(\"\\(Int(budget)) phút\")\n                } footer: {\n                    Text(\"Chỉ hiện tuyến đi hết trong khoảng thời gian này.\")\n                }\n                if !fitting.isEmpty {\n                    Section(\"\\(fitting.count) tuyến phù hợp\") {\n                        ForEach(fitting) { route in\n                            NavigationLink(value: route) {\n                                RouteRow(route: route, isSaved: saved.contains(route.id))\n                            }\n                            .accessibilityIdentifier(\"route.\\(route.id)\")\n                        }\n                    }\n                }\n            }\n            .accessibilityIdentifier(\"screen.start\")\n            .overlay(alignment: .bottom) {\n                if fitting.isEmpty {\n                    ContentUnavailableView(\"Chưa có tuyến ngắn như vậy\", systemImage: \"figure.walk\",\n                                           description: Text(\"Kéo thanh thời gian sang phải.\"))\n                        .accessibilityIdentifier(\"empty.routes\")\n                        .padding(.bottom, 120)\n                }\n            }\n            .animation(.default, value: fitting)\n            .navigationTitle(\"Đi bộ\")\n            .navigationDestination(for: Route.self) { RouteDetail(route: $0, saved: $saved) }\n            .toolbar {\n                ToolbarItem(placement: .topBarTrailing) {\n                    Button(\"Đã lưu\", systemImage: saved.isEmpty ? \"bookmark\" : \"bookmark.fill\") { showSaved = true }\n                        .accessibilityIdentifier(\"open-saved\")\n                }\n            }\n            .sheet(isPresented: $showSaved) { SavedSheet(saved: $saved) }\n        }\n    }\n}\n\nstruct RouteRow: View {\n    let route: Route\n    let isSaved: Bool\n\n    var body: some View {\n        HStack(spacing: 16) {\n            VStack(alignment: .leading, spacing: 2) {\n                HStack(spacing: 6) {\n                    Text(route.name).font(.body.weight(.semibold))\n                    if isSaved { Image(systemName: \"bookmark.fill\").font(.caption).foregroundStyle(.tint) }\n                }\n                Text(\"\\(route.minutes) phút · \\(route.km.formatted(.number.precision(.fractionLength(1)))) km\")\n                    .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()\n            }\n            Spacer()\n            Chart(Array(route.profile.enumerated()), id: \\.offset) { point in\n                LineMark(x: .value(\"Đoạn\", point.offset), y: .value(\"Độ cao\", point.element))\n                    .interpolationMethod(.catmullRom)\n            }\n            .chartXAxis(.hidden).chartYAxis(.hidden)\n            .chartYScale(domain: 0...100)\n            .frame(width: 64, height: 28)\n            .accessibilityHidden(true)\n        }\n        .padding(.vertical, 4)\n        .accessibilityElement(children: .combine)\n    }\n}\n\nstruct RouteDetail: View {\n    let route: Route\n    @Binding var saved: Set<String>\n    private var isSaved: Bool { saved.contains(route.id) }\n\n    var body: some View {\n        List {\n            Section {\n                Chart(Array(route.profile.enumerated()), id: \\.offset) { point in\n                    AreaMark(x: .value(\"Đoạn\", point.offset), y: .value(\"Độ cao\", point.element))\n                        .foregroundStyle(.tint.opacity(0.18))\n                        .interpolationMethod(.catmullRom)\n                    LineMark(x: .value(\"Đoạn\", point.offset), y: .value(\"Độ cao\", point.element))\n                        .interpolationMethod(.catmullRom)\n                }\n                .chartXAxis(.hidden)\n                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }\n                .frame(height: 140)\n                .accessibilityLabel(\"Độ cao dọc tuyến, cao nhất \\(route.climb) mét\")\n            } header: {\n                Text(\"Độ cao\")\n            }\n            Section {\n                LabeledContent(\"Thời gian\", value: \"\\(route.minutes) phút\")\n                LabeledContent(\"Quãng đường\", value: \"\\(route.km.formatted(.number.precision(.fractionLength(1)))) km\")\n                LabeledContent(\"Leo dốc\", value: \"\\(route.climb) m\")\n            }\n            .monospacedDigit()\n        }\n        .accessibilityIdentifier(\"screen.\\(route.id)\")\n        .navigationTitle(route.name)\n        .toolbar {\n            ToolbarItem(placement: .primaryAction) {\n                Button(isSaved ? \"Bỏ lưu\" : \"Lưu\", systemImage: isSaved ? \"bookmark.fill\" : \"bookmark\") {\n                    if isSaved { saved.remove(route.id) } else { saved.insert(route.id) }\n                }\n                .accessibilityIdentifier(\"save\")\n            }\n        }\n        .sensoryFeedback(.success, trigger: isSaved) { _, new in new }\n    }\n}\n\nstruct SavedSheet: View {\n    @Binding var saved: Set<String>\n    @Environment(\\.dismiss) private var dismiss\n\n    var body: some View {\n        NavigationStack {\n            List {\n                ForEach(routes.filter { saved.contains($0.id) }) { route in\n                    RouteRow(route: route, isSaved: false)\n                        .accessibilityIdentifier(\"saved.\\(route.id)\")\n                        .swipeActions {\n                            Button(\"Bỏ lưu\", systemImage: \"bookmark.slash\", role: .destructive) { saved.remove(route.id) }\n                                .accessibilityIdentifier(\"unsave\")\n                        }\n                }\n            }\n            .accessibilityIdentifier(\"screen.saved-garden\")\n            .overlay {\n                if saved.isEmpty {\n                    ContentUnavailableView(\"Chưa lưu tuyến nào\", systemImage: \"bookmark\")\n                        .accessibilityIdentifier(\"empty.saved\")\n                }\n            }\n            .navigationTitle(\"Đã lưu\")\n            .navigationBarTitleDisplayMode(.inline)\n            .toolbar { Button(\"Xong\") { dismiss() } }\n        }\n        .presentationDetents([.medium, .large])\n    }\n}\n"
+ },
+ "notes": "Time budget as a continuous Slider with live filtering instead of three fixed choices. Elevation shown with Swift Charts.",
+ "journey": [
+  {
+   "do": "screenshot",
+   "screen": "start"
+  },
+  {
+   "do": "adjust",
+   "id": "budget",
+   "value": 0
+  },
+  {
+   "do": "expect",
+   "id": "empty.routes"
+  },
+  {
+   "do": "adjust",
+   "id": "budget",
+   "value": 1
+  },
+  {
+   "do": "expect",
+   "id": "route.hill"
+  },
+  {
+   "do": "tap",
+   "id": "route.garden"
+  },
+  {
+   "do": "screenshot",
+   "screen": "garden"
+  },
+  {
+   "do": "tap",
+   "id": "save"
+  },
+  {
+   "do": "unverified",
+   "what": "success haptic when saving"
+  },
+  {
+   "do": "back"
+  },
+  {
+   "do": "tap",
+   "id": "open-saved"
+  },
+  {
+   "do": "screenshot",
+   "screen": "saved-garden"
+  },
+  {
+   "do": "swipe",
+   "id": "saved.garden",
+   "direction": "left"
+  },
+  {
+   "do": "tap",
+   "id": "unsave"
+  },
+  {
+   "do": "expect",
+   "id": "empty.saved"
+  }
+ ],
+ "controls": [
+  {
+   "id": "budget",
+   "purpose": "Continuous time budget in minutes",
+   "implementation": "Slider",
+   "kind": "system",
+   "convention": "HIG sliders for a continuous range with min and max labels",
+   "states": [
+    "idle",
+    "dragging",
+    "min",
+    "max"
+   ],
+   "a11y": "adjustable, value read as minutes",
+   "refs": [
+    "detail"
+   ]
+  },
+  {
+   "id": "routes",
+   "purpose": "Open a route",
+   "implementation": "NavigationLink",
+   "kind": "system",
+   "convention": "push navigation with chevron",
+   "states": [
+    "normal",
+    "pressed"
+   ],
+   "a11y": "button, combined label"
+  },
+  {
+   "id": "save",
+   "purpose": "Save or unsave a route",
+   "implementation": "ToolbarItem",
+   "kind": "system",
+   "convention": "primary action in navigation bar",
+   "states": [
+    "saved",
+    "unsaved"
+   ],
+   "a11y": "button label changes with state"
+  },
+  {
+   "id": "unsave",
+   "purpose": "Remove a saved route",
+   "implementation": ".swipeActions",
+   "kind": "system",
+   "convention": "trailing destructive swipe",
+   "states": [
+    "hidden",
+    "revealed"
+   ],
+   "a11y": "custom action via rotor"
+  },
+  {
+   "id": "profile",
+   "purpose": "Elevation along the route",
+   "implementation": "AreaMark",
+   "kind": "system",
+   "convention": "Swift Charts",
+   "states": [
+    "static"
+   ],
+   "a11y": "summary label with max climb"
+  }
+ ]
+}

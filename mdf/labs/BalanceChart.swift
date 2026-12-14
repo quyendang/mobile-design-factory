@@ -14,11 +14,11 @@ struct BalanceChart: View {
                 Text(spec.unit ?? "").font(.subheadline).foregroundStyle(paint.secondary)
             }
             Chart {
-                RuleMark(y: .value("Baseline", 0)).foregroundStyle(Color.secondary)
+                RuleMark(y: .value("Mốc", 0)).foregroundStyle(Color.secondary)
                 ForEach(values.indices, id: \.self) { i in
                     let amount = values[i]
                     let tint = amount < 0 ? paint.negative : paint.accent
-                    BarMark(x: .value("Symbol", actions[i].label),
+                    BarMark(x: .value("Mã", actions[i].label),
                             y: .value(spec.unit ?? "", amount), width: .ratio(0.5))
                     .cornerRadius(5)
                     .foregroundStyle(tint.gradient)

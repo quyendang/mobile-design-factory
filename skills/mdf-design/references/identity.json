@@ -1,0 +1,37 @@
+{
+  "audience": "Người đi bộ trước giờ làm",
+  "moment": "Còn ít phút trước buổi họp",
+  "need": "Biết liệu có kịp quay về",
+  "promise": "Chọn tuyến theo thời gian còn dư",
+  "avoid": "Bảng xếp hạng quãng đường gây áp lực",
+  "assumptions": ["Điểm xuất phát cũng là điểm kết thúc"],
+  "routes": [
+    {
+      "id": "clock", "personality": "Đúng giờ, điềm tĩnh",
+      "signature": "Vòng phút với khoảng dự phòng để trống",
+      "rationale": "Khoảng trống cho biết còn bao lâu trước cuộc họp",
+      "composition": "Mặt đồng hồ trên bộ chọn phút",
+      "typography": "Chữ số đơn cách lớn", "imagery": "Vạch chia phút",
+      "color": "Mực đen, vàng đánh dấu hạn về",
+      "cues": {"start": "Vòng phút thay đổi khi chọn thời lượng", "garden": "Vòng phút tách thời gian đi và dự phòng"}
+    },
+    {
+      "id": "path", "personality": "Định hướng, thực tế",
+      "signature": "Mốc quay đầu trên đường đi",
+      "rationale": "Nhìn ra nơi cần quay về ngay trên bản đồ",
+      "composition": "Bản đồ với bảng kéo",
+      "typography": "Nhãn địa điểm đậm", "imagery": "Nét đường đi",
+      "color": "Nền giấy, xanh lam chỉ hướng đi",
+      "cues": {"start": "Đường đi rút ngắn theo quỹ phút", "garden": "Mốc quay đầu gắn giờ cụ thể"}
+    },
+    {
+      "id": "stops", "personality": "Thong thả, tò mò",
+      "signature": "Chuỗi điểm dừng theo phút còn lại",
+      "rationale": "Cho biết có thể ghé bao nhiêu nơi",
+      "composition": "Dòng thời gian dọc",
+      "typography": "Tên điểm dừng serif", "imagery": "Ký họa địa danh",
+      "color": "Đỏ gạch đánh dấu điểm cuối như dấu trên vé",
+      "cues": {"start": "Số điểm dừng theo thời lượng", "garden": "Mỗi điểm dừng có giờ rời đi"}
+    }
+  ]
+}

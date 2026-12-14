@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 STUDY=ROOT/"examples/route-study"
 EVIDENCE=json.loads((STUDY/"evidence.json").read_text())
 FLOWS=json.loads((STUDY/"concepts.json").read_text())
+ACCENT={"light":"#1F4E8C","dark":"#8DB8F2"}  # fixture colors, chosen per test run, not a house palette
 
 
 def choose_provider(test, *, mobbin=False):
@@ -46,13 +47,21 @@ class Pipeline(unittest.TestCase):
         self.run_cli("references",data=EVIDENCE,fail=True)
         self.run_cli("approve","brief","--run",s["runId"],"--revision","1","--reason","test")
         choose_provider(self)
-        self.run_cli("references",data=EVIDENCE)
+        board=self.run_cli("references",data=EVIDENCE)
+        self.assertEqual(board["workflow"]["decision"],"approve board")
+        self.run_cli("concepts",data=FLOWS,fail=True)
+        self.run_cli("approve","board","--run",s["runId"],"--revision",str(board["revision"]),"--reason","test")
         selection=self.run_cli("concepts",data=FLOWS)
         self.run_cli("select","--concept","time","--reason","test",fail=True)
-        self.run_cli("approve","selection","--run",s["runId"],"--revision",str(selection["revision"]),
+        chosen=self.run_cli("approve","selection","--run",s["runId"],"--revision",str(selection["revision"]),
                      "--concept","time","--reason","test")
+        self.assertEqual(chosen["workflow"]["next"],"directions")
+        self.run_cli("prototype",fail=True)
+        d=self.run_cli("direction",data=dict(hierarchy="minutes",typography="body",palette="green",imagery="none",motion="system"))
+        self.run_cli("approve","direction","--run",s["runId"],"--revision",str(d["revision"]),"--reason","test")
         self.run_cli("prototype","--test-path","1","3","0",fail=True)
-        s=self.run_cli("prototype","--test-path","1","1","0")
+        self.run_cli("prototype","--test-path","1","1","0",fail=True)  # no default palette
+        s=self.run_cli("prototype","--tokens","--test-path","1","1","0",data=ACCENT)
         path=self.home/s["artifacts"]["v1-FlowTests.swift"]["path"]
         self.assertIn("saved-garden",path.read_text())
         self.run_cli("audit",data={},fail=True)
@@ -63,7 +72,7 @@ class Pipeline(unittest.TestCase):
         self.start()
         self.run_cli("concepts",data=FLOWS)
         self.run_cli("select","--concept","browse","--reason","test")
-        s=self.run_cli("prototype")
+        s=self.run_cli("prototype","--tokens",data=ACCENT)
         self.assertEqual(s["framework"],"Jetpack Compose")
         self.assertIn("v1-MainActivity.kt",s["artifacts"])
         self.assertTrue((self.home/s["androidLab"]/"build.gradle.kts").is_file())

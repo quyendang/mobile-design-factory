@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>MDF · Compare user flows</title>
+<title>MDF · So sánh luồng thao tác</title>
 <style>
 :root{--ink:#142f32;--quiet:#50666a;--wash:#eef3f2;--line:#cbd8d6;--accent:#006957;--mint:#adf1d7;--paper:white;--mono:ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -52,14 +52,14 @@ footer{padding:8px 0 36px;flex-wrap:wrap}
 @media(max-width:920px){.grid{grid-template-columns:1fr}.phone{min-height:0}.hero{align-items:start}.notes{padding-bottom:24px}.head,main{width:min(610px,92%)}}
 @media(max-width:640px){.head,.hero{flex-wrap:wrap;gap:8px}.head{padding:14px 0}.hero{padding:23px 0 15px}.reset{border:0;padding:0}.head nav{width:100%}nav button{flex:1}.cap h2{font-size:17px}}
 </style>
-<header><div class="head"><div class="brand"><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><path fill="currentColor" d="M1 24L8 3h5L6 24zm8 0 7-21h5l-7 21zm8 0 5-15 3 7-3 8z"/></svg>MDF <span>Try the flows</span></div><nav aria-label="Projects"></nav></div></header>
+<header><div class="head"><div class="brand"><svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true"><path fill="currentColor" d="M1 24L8 3h5L6 24zm8 0 7-21h5l-7 21zm8 0 5-15 3 7-3 8z"/></svg>MDF <span>Thử luồng thao tác</span></div><nav aria-label="Dự án"></nav></div></header>
 <main>
-<div class="hero"><div><div class="meta" id="meta"></div><h1></h1><p class="hint">Try each flow and select your favorites. Pick more than one to combine ideas.</p></div><button class="reset">↺ &nbsp; Reset all three</button></div>
+<div class="hero"><div><div class="meta" id="meta"></div><h1></h1><p class="hint">Thử từng phương án, rồi đánh dấu hướng bạn thích. Có thể chọn nhiều hướng để kết hợp.</p></div><button class="reset">↺ &nbsp; Thử lại cả ba</button></div>
 <div class="grid"></div>
-<details><summary id="summary">Notes and selections</summary>
-<textarea rows="3" aria-label="Feedback" placeholder="What would you keep or change?"></textarea>
-<p class="hint">Copy the summary into your chat to share feedback. Selections last only while this page stays open.</p>
-<textarea id="result" rows="4" readonly aria-label="Feedback summary"></textarea></details>
+<details><summary id="summary">Ghi chú và tổng hợp lựa chọn</summary>
+<textarea rows="3" aria-label="Góp ý" placeholder="Điểm muốn giữ, điểm cần thay đổi…"></textarea>
+<p class="hint">Sao chép nội dung bên dưới vào cuộc trò chuyện để gửi phản hồi. Lựa chọn chỉ giữ trong trang đang mở.</p>
+<textarea id="result" rows="4" readonly aria-label="Tổng hợp phản hồi"></textarea></details>
 <footer><span>Mobile Design Factory  /  B05</span><span id="version"></span></footer>
 </main>
 <script>
@@ -72,25 +72,25 @@ const selections=studies.map(()=>new Set()),notes=studies.map(()=>'');
 let current=0;
 function summary(){
  let total=selections.reduce((n,set)=>n+set.size,0);
- $('#summary').textContent='Notes and selections'+(total?' · Selected '+total:'');
- $('#result').value=studies.map((s,i)=>s.product+' ('+s.digest.slice(0,8)+') — '+([...selections[i]].map(j=>mark(j)+' '+s.concepts[j].name).join(' + ')||'No selection')+' '+notes[i]).join('\n');
+ $('#summary').textContent='Ghi chú và tổng hợp lựa chọn'+(total?' · Đã chọn '+total:'');
+ $('#result').value=studies.map((s,i)=>s.product+' ('+s.digest.slice(0,8)+') — '+([...selections[i]].map(j=>mark(j)+' '+s.concepts[j].name).join(' + ')||'Chưa chọn')+' '+notes[i]).join('\n');
 }
 function preview(f,i){
  const card=el('article'), cap=el('div','','cap'),heading=el('h2'),phone=el('section','','phone'),notes=el('div','','notes');
  const selected=selections[current],letter=mark(i);
  heading.append(el('span',letter,'letter'),f.name);
  const pick=btn('',()=>{selected.has(i)?selected.delete(i):selected.add(i);sync();summary()},'pick');
- function sync(){pick.setAttribute('aria-pressed',selected.has(i));pick.textContent=selected.has(i)?'✓ Selected':'Select '+letter}
+ function sync(){pick.setAttribute('aria-pressed',selected.has(i));pick.textContent=selected.has(i)?'✓ Đã chọn':'Chọn '+letter}
  sync(); cap.append(heading,pick);card.append(cap,phone,notes);card.setAttribute('aria-label',f.name);
  notes.append(el('b',f.thesis));
- for(const [key,text] of [['Benefits',f.strengths],['Tradeoffs',f.tradeoffs]]){let p=el('p');p.append(el('span',key+' · '),text);notes.append(p)}
+ for(const [key,text] of [['Ưu điểm',f.strengths],['Đánh đổi',f.tradeoffs]]){let p=el('p');p.append(el('span',key+' · '),text);notes.append(p)}
  let stack=[];
  function show(node,focus=false){
   phone.replaceChildren();const bar=el('div','','bar');
-  bar.append(stack.length?btn('‹ Back',()=>show(stack.pop(),true),'back'):el('span','START','tag'));
+  bar.append(stack.length?btn('‹ Quay lại',()=>show(stack.pop(),true),'back'):el('span','BẮT ĐẦU','tag'));
   const steps=el('div','','steps'),count=stack.length+1;
   for(let j=0;j<Math.min(6,Math.max(count,f.testPath.length+1));j++)steps.append(el('i','',j<count?'on':''));
-  steps.setAttribute('aria-label','Step '+count);bar.append(steps);phone.append(bar);
+  steps.setAttribute('aria-label','Bước '+count);bar.append(steps);phone.append(bar);
   let title=el('h3',node.title);title.tabIndex=-1;
   if(node.layout==='result')phone.append(el('div','✓','done'));
   phone.append(title,el('p',node.body||''));
@@ -99,7 +99,7 @@ function preview(f,i){
    let action=btn('',()=>{stack.push(node);show(f.screens.find(s=>s.id===a.to),true)});
    action.append(el('b',a.label));if(a.detail)action.append(el('small',a.detail));actions.append(action)
   }
-  if(node.layout==='result')phone.append(btn('Try again',()=>{stack=[];show(f.screens[0],true)},'again'));
+  if(node.layout==='result')phone.append(btn('Thử lại',()=>{stack=[];show(f.screens[0],true)},'again'));
   phone.append(actions);if(focus)title.focus({preventScroll:true})
  }
  show(f.screens[0]);return card
@@ -110,7 +110,7 @@ function render(){
  $('#meta').textContent=s.product+'  /  '+s.platform+'  /  Wireframe';
  $('h1').textContent=s.goal;$('.grid').replaceChildren(...s.concepts.map(preview));
  $('textarea').value=notes[current];summary();
- $('#version').textContent='Revision '+s.digest.slice(0,8)+'  /  Sample data';
+ $('#version').textContent='Bản '+s.digest.slice(0,8)+'  /  Dữ liệu mẫu';
 }
 $('textarea').oninput=e=>{notes[current]=e.target.value;summary()};
 $('.reset').onclick=render;render()

@@ -74,6 +74,10 @@
     }
   ],
   "dna": {
+    "mapping": [
+      {"ref":"browse","principle":"Đặt bộ lọc thời gian trước danh sách tuyến.","native":"Picker + List"},
+      {"ref":"detail","principle":"Tách thông số tuyến khỏi thao tác lưu.","native":"Section + Button"}
+    ],
     "adopt": "Đưa thời gian lên trước. Chỉ để một thao tác chính ở bước lưu.",
     "avoid": "Bản đồ không có tọa độ thật, biểu đồ dốc không có dữ liệu và chỉ dẫn giả.",
     "rationale": "Ba tuyến có thời lượng, cự ly và độ leo. Người dùng có thể chọn mà không cần cấp vị trí.",

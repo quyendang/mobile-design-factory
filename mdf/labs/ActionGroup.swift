@@ -41,7 +41,7 @@ struct ActionGroup: View {
                 } else if spec.row == "rank" {
                     Text((index+1).formatted()).font(.body.monospacedDigit())
                         .foregroundStyle(paint.secondary).frame(minWidth: 22)
-                        .accessibilityLabel("Rank " + String(index+1))
+                        .accessibilityLabel("Hạng " + String(index+1))
                 }
                 let vertical = type.isAccessibilitySize || !["rank","duration"].contains(spec.row ?? "")
                 let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))

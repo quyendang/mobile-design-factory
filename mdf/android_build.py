@@ -37,7 +37,7 @@ def build_command(gradle,workflow):
     runner=Path.home()/".agents/skills/gradle-run/scripts/gradle_run.py"
     require(re.fullmatch("[a-f0-9]{32}",workflow) and runner.is_file(),"invalid gradle-run workflow or missing skill")
     return [sys.executable,runner,"run","--workflow",workflow,"--scope","targeted",
-            "--question","Can MDF build the APK after a UI revision?","--",*command]
+            "--question","MDF tự build được APK sau khi sửa giao diện không?","--",*command]
 
 
 def assemble(home,state,prefix,prebuilt,workflow=None):

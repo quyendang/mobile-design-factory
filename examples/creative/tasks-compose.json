@@ -1,0 +1,108 @@
+{
+  "files": {
+    "Agenda.kt": "import androidx.activity.compose.BackHandler\nimport androidx.compose.foundation.*\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material3.*\nimport androidx.compose.material.icons.Icons\nimport androidx.compose.material.icons.automirrored.filled.ArrowBack\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.platform.testTag\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp\n\n@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun MdfApp() {\n    var detail by rememberSaveable { mutableStateOf(false) }\n    var pinned by rememberSaveable { mutableStateOf(false) }\n    var note by rememberSaveable { mutableStateOf(\"\") }\n    var moved by rememberSaveable { mutableStateOf(false) }\n    val dark = isSystemInDarkTheme()\n    val colors = if (dark) darkColorScheme(primary=Color(0xFFFFB69C)) else\n        lightColorScheme(primary=Color(0xFFA73916),surface=Color(0xFFFAF8F3),background=Color(0xFFFAF8F3))\n    MaterialTheme(colorScheme=colors) {\n        BackHandler(enabled=detail) { detail=false }\n        Scaffold(topBar={\n            TopAppBar(title={ Text(if(detail) \"Dời lịch\" else \"Lịch làm việc\",\n                Modifier.testTag(if(detail) \"screen.report\" else \"screen.overdue\")) },\n                navigationIcon={ if(detail) IconButton(onClick={detail=false}) {\n                    Icon(Icons.AutoMirrored.Filled.ArrowBack,\"Quay lại\")\n                } })\n        }) { insets ->\n            Column(Modifier.padding(insets).fillMaxSize().verticalScroll(rememberScrollState())\n                .padding(horizontal=22.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {\n                if (!detail) {\n                    Text(\"THỨ HAI   /   14 THÁNG 12\",color=colors.primary,style=MaterialTheme.typography.labelLarge)\n                    Text(\"Hôm nay\",fontSize=42.sp,fontWeight=FontWeight.Bold)\n                    Text(if(moved) \"1 việc quá hạn\" else \"2 việc quá hạn\",color=colors.onSurfaceVariant)\n                    HorizontalDivider()\n                    if(!moved) {\n                        Row(verticalAlignment=Alignment.CenterVertically) {\n                            Text(\"08:30\",Modifier.width(72.dp),style=MaterialTheme.typography.titleMedium)\n                            Surface(onClick={detail=true},modifier=Modifier.weight(1f).testTag(\"report\"),\n                                shape=RoundedCornerShape(12.dp),color=colors.primary) {\n                                Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {\n                                    Text(\"Gửi báo cáo tuần\",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)\n                                    Text(\"Nhóm sản phẩm  ·  30 phút\")\n                                }\n                            }\n                        }\n                    }\n                    Row(verticalAlignment=Alignment.CenterVertically) {\n                        Text(\"09:15\",Modifier.width(72.dp),style=MaterialTheme.typography.titleMedium)\n                        Surface(Modifier.weight(1f),shape=RoundedCornerShape(12.dp),color=colors.surfaceVariant) {\n                            Column(Modifier.padding(16.dp)) {\n                                Text(\"Duyệt bản thảo\",style=MaterialTheme.typography.titleMedium)\n                                Text(\"Biên tập  ·  45 phút\")\n                            }\n                        }\n                    }\n                    Text(if(pinned) \"Đã ghim\" else \"Nhấn giữ để ghim lịch\",Modifier.testTag(\"pin\")\n                        .combinedClickable(onClick={pinned=!pinned},onLongClick={pinned=true}).padding(12.dp),color=colors.primary)\n                    HorizontalDivider()\n                    Text(\"Tuần này\",style=MaterialTheme.typography.titleLarge)\n                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag(\"week\"),\n                        horizontalArrangement=Arrangement.spacedBy(12.dp)) {\n                        repeat(7) { i ->\n                            Column(Modifier.width(66.dp).padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally) {\n                                Text(listOf(\"T2\",\"T3\",\"T4\",\"T5\",\"T6\",\"T7\",\"CN\")[i])\n                                Text((14+i).toString(),style=MaterialTheme.typography.headlineMedium,\n                                    color=if(i==0) colors.primary else colors.onSurface)\n                            }\n                        }\n                    }\n                    if(moved) Text(\"Ngày mai  ·  08:30  ·  Gửi báo cáo tuần\",Modifier.testTag(\"moved\"))\n                } else {\n                    Text(\"Gửi báo cáo tuần\",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)\n                    Text(\"Nhóm sản phẩm  ·  30 phút\")\n                    HorizontalDivider()\n                    Text(\"Thời gian mới\",style=MaterialTheme.typography.titleMedium)\n                    Text(\"Ngày mai, 08:30\",style=MaterialTheme.typography.headlineMedium,color=colors.primary)\n                    OutlinedTextField(value=note,onValueChange={note=it},modifier=Modifier.fillMaxWidth().testTag(\"note\"),\n                        label={Text(\"Ghi chú\")},singleLine=true)\n                    Button(onClick={moved=true;detail=false},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp).testTag(\"save\")) {\n                        Text(\"Dời sang ngày mai\")\n                    }\n                }\n            }\n        }\n    }\n}\n"
+  },
+  "journey": [
+    {
+      "do": "screenshot",
+      "screen": "overdue"
+    },
+    {
+      "do": "longPress",
+      "id": "pin"
+    },
+    {
+      "do": "expect",
+      "id": "pin",
+      "label": "Đã ghim"
+    },
+    {
+      "do": "swipe",
+      "id": "week",
+      "direction": "left"
+    },
+    {
+      "do": "tap",
+      "id": "report"
+    },
+    {
+      "do": "type",
+      "id": "note",
+      "text": "Team A"
+    },
+    {
+      "do": "expect",
+      "id": "note",
+      "label": "Team A"
+    },
+    {
+      "do": "back"
+    },
+    {
+      "do": "screenshot",
+      "screen": "report"
+    },
+    {
+      "do": "tap",
+      "id": "save"
+    },
+    {
+      "do": "expect",
+      "id": "moved"
+    },
+    {
+      "do": "unverified",
+      "what": "TalkBack announcements"
+    }
+  ],
+  "controls": [
+    {
+      "id": "report",
+      "implementation": "Surface",
+      "purpose": "Mở việc",
+      "kind": "system",
+      "states": [
+        "enabled",
+        "pressed"
+      ],
+      "convention": "Material 3",
+      "a11y": "Mở việc"
+    },
+    {
+      "id": "note",
+      "implementation": "OutlinedTextField",
+      "purpose": "Ghi chú",
+      "kind": "system",
+      "states": [
+        "enabled",
+        "pressed"
+      ],
+      "convention": "Material 3",
+      "a11y": "Ghi chú"
+    },
+    {
+      "id": "save",
+      "implementation": "Button",
+      "purpose": "Dời lịch",
+      "kind": "system",
+      "states": [
+        "enabled",
+        "pressed"
+      ],
+      "convention": "Material 3",
+      "a11y": "Dời lịch"
+    },
+    {
+      "id": "back",
+      "implementation": "IconButton",
+      "purpose": "Quay lại",
+      "kind": "system",
+      "states": [
+        "enabled",
+        "pressed"
+      ],
+      "convention": "Material 3",
+      "a11y": "Quay lại"
+    }
+  ]
+}

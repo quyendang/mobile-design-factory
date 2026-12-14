@@ -12,7 +12,7 @@ from .storage import get,folder,uid
 def verify(db,home):
     if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
         raise ValueError("database integrity check failed")
-    if db.execute("PRAGMA user_version").fetchone()[0] not in (1,2) or db.execute("PRAGMA foreign_key_check").fetchone():
+    if db.execute("PRAGMA user_version").fetchone()[0] not in (1,2,3) or db.execute("PRAGMA foreign_key_check").fetchone():
         raise ValueError("invalid backup schema or foreign key")
     if db.execute("SELECT 1 FROM projects p LEFT JOIN runs r ON p.current_run=r.id AND p.id=r.project WHERE r.id IS NULL").fetchone():
         raise ValueError("orphan project")

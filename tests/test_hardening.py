@@ -113,7 +113,7 @@ with maintenance.lease(home,pid),storage.transaction(db):
         self.run_cli("references", data=fixtures.EVIDENCE)
         self.run_cli("concepts", data=fixtures.FLOWS)
         self.run_cli("select", "--concept", "browse", "--reason", "test")
-        before = self.run_cli("prototype")
+        before = self.run_cli("prototype", "--tokens", data=fixtures.ACCENT)
         def offline(command, **kwargs):
             return subprocess.CompletedProcess(command, 0, b'{"devices":{}}', b'')
         with patch("mdf.native.shutil.disk_usage", return_value=type("Disk", (), {"free":8*1024**3})), patch("mdf.native.subprocess.run", side_effect=offline):
@@ -131,7 +131,7 @@ with maintenance.lease(home,pid),storage.transaction(db):
         self.run_cli("references", data=fixtures.EVIDENCE)
         self.run_cli("concepts", data=fixtures.FLOWS)
         self.run_cli("select", "--concept", "browse", "--reason", "test")
-        self.run_cli("prototype")
+        self.run_cli("prototype", "--tokens", data=fixtures.ACCENT)
         (self.home/"0.json").write_text("{")
         with patch("mdf.android_build.assemble", return_value=self.home), patch("mdf.android.capture",return_value=self.home):
             failed = self.call("render", "--avd", "MDF-Test", "--avd-home", str(self.home))

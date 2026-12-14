@@ -9,6 +9,18 @@ from .design import require
 CONFIG=("device","os","locale","theme","fontScale","viewportPx")
 
 
+def verify_compose(home,s,p,meta,build):
+    import json
+    receipt=json.loads(build)
+    source=s["artifacts"][p+"MainActivity.kt"]["sha256"]
+    require(receipt["apk"]==meta["build"] and receipt["source"]==source,"build mismatch")
+    if p+"journey.json" in s["artifacts"]:
+        journey=get(home,s,p+"journey.json")
+        require(meta.get("journeySha")==s["artifacts"][p+"journey.json"]["sha256"]
+                and meta.get("stepsPassed")==sum(x["do"]!="unverified" for x in journey["steps"]),
+                "unverified Compose journey")
+
+
 def batch(home,s):
     version=s["version"]
     swift=s["framework"]=="SwiftUI"
@@ -17,6 +29,10 @@ def batch(home,s):
     frames={}
     for v in range(version,0,-1):
         p=f"v{v}-"
+        if s["artifacts"].get(p+"consistency.json",{}).get("sha256") != s["artifacts"].get(f"v{version}-consistency.json",{}).get("sha256"):
+            break
+        if p+"calibration.json" in s["artifacts"]:
+            break
         if s["artifacts"].get(p+source,{}).get("sha256")!=latest:
             break
         if p+"capture.json" not in s["artifacts"]:
@@ -25,10 +41,12 @@ def batch(home,s):
         get(home,s,p+source)
         plan=get(home,s,p+"test-path.json")
         route=plan["screens"]
-        if not swift:
+        creative=plan.get("journey")=="creative"
+        if not swift and not creative:
             flow=next(c for c in get(home,s,"concepts.json") if c["id"]==s["selected"])
             route=[flow["screens"][0]["id"],*route]
-        require(len(route)==len(plan["path"])+1 and bool(plan["path"]),"invalid tested journey")
+        single = (swift or creative) and len(route)==1 and v in (s.get("exploration") or {}).get("rendered",{}).values()
+        require(len(route)==len(plan["path"])+1 and (single or bool(plan["path"])),"invalid tested journey")
         get(home,s,p+"system.json")
         build=get(home,s,p+"build.log")
         if swift:
@@ -46,9 +64,7 @@ def batch(home,s):
             require(all(meta.get(k)==x for k,x in match.items()) and all(meta.get(k) for k in CONFIG)
                     and meta.get("build") and meta.get("capturedAt"),"invalid render provenance "+key)
             if not swift:
-                import json
-                receipt=json.loads(build)
-                require(receipt["apk"]==meta["build"] and receipt["source"]==latest,"build mismatch")
+                verify_compose(home,s,p,meta,build)
             if not i:
                 first=meta
             require(all(first[k]==meta[k] for k in (*CONFIG,"build")),"mixed configuration")

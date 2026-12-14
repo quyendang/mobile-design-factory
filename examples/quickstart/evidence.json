@@ -74,6 +74,10 @@
     }
   ],
   "dna": {
+    "mapping": [
+      {"ref":"browse","principle":"Filter by time above the list of walks.","native":"Picker + List"},
+      {"ref":"detail","principle":"Separate measurements from the save action.","native":"Section + Button"}
+    ],
     "adopt": "Lead with time and provide one primary save action.",
     "avoid": "Invented navigation, map coordinates and elevation profiles.",
     "rationale": "All three routes have duration, distance and climb. Choosing one does not require location access.",

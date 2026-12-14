@@ -16,6 +16,25 @@ def write(path,data):
     path.write_text(json.dumps(data,indent=2)+"\n")
 
 
+WORKFLOWS=("design","rebrand","feature")
+MODES=("guided","auto","quick")
+
+
+def command(workflow,mode):
+    """Thin entrypoint: fixes workflow and mode, the one shared skill does the work."""
+    return f"""---
+description: MDF {workflow} workflow, {mode} mode
+argument-hint: <request>
+---
+Use the MDF skill (`mdf:design`) with this fixed configuration: workflow={workflow} mode={mode}.
+The command sets the mode. Never infer, change or ask for it from the request text.
+Start or continue with `mdf {workflow} --mode {mode}`, passing the request below as one --brief argv value
+(omit --brief when it is empty to resume the current run). For new runs add --identity --individual-review. Preserve existing options on resume. Then follow the skill.
+
+Request: $ARGUMENTS
+"""
+
+
 def package(out):
     out.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory() as temp:
@@ -29,8 +48,9 @@ def package(out):
                         ignore=shutil.ignore_patterns(".DS_Store","__pycache__","*.pyc"))
         (plugin/"assets").mkdir(exist_ok=True)
         shutil.copy(ROOT/"scripts/mdf-icon.svg",plugin/"assets/icon.svg")
-        for filename,source in {"art-trails":"examples/route-study/art.json","art-ledger":"examples/ledger-study/art.json","evidence":"examples/route-study/evidence.json","concepts":"examples/route-study/concepts.json","critique":"examples/route-study/Trails-critique.json","audit":"examples/route-study/Trails-audit.json"}.items():
+        for filename,source in {"trails-consistency":"examples/creative/trails-consistency.json","art-trails":"examples/route-study/art.json","art-ledger":"examples/ledger-study/art.json","evidence":"examples/route-study/evidence.json","concepts":"examples/route-study/concepts.json","critique":"examples/route-study/Trails-critique.json","audit":"examples/route-study/Trails-audit.json","creative":"examples/creative/trails.json","creative-compose":"examples/creative/tasks-compose.json"}.items():
             shutil.copy(ROOT/source,target/"references"/(filename+".json"))
+        shutil.copy(ROOT/"roles/visual-critic.md",target/"references/visual-critic.md")
         desc="Native SwiftUI and Android Kotlin design workflows with Mobile Design Factory."
         meta=dict(name="mdf",description=desc,version=VERSION,author={"name":"Mobile Design Factory"})
         shutil.copy(ROOT/"LICENSE",plugin/"LICENSE")
@@ -39,6 +59,14 @@ def package(out):
 Use the shared MDF command line tool with Python 3.12 or newer. Install the CLI before opening a new host session. Request MDF for an iOS SwiftUI or Android Compose project. Start in guided mode and verify the product summary before proceeding. The tool writes design data to MDF_HOME, separately from your source tree. Native rendering needs the relevant SDK and permission to use a dedicated simulator or emulator. Verify Mobbin in the active host before research. Wait for explicit user consent to skip it and use other sources. No direct API calls.
 """)
         listing=dict(name="mdf-local")
+        commands=plugin/"commands"
+        commands.mkdir(exist_ok=True)
+        for w in WORKFLOWS:
+            for m in MODES:
+                text=command(w,m)
+                if host=="codex":
+                    text=text.replace("`mdf:design`","`mdf:mdf-design`")
+                (commands/f"{w}_{m}.md").write_text(text)
         if host=="claude":
             (plugin/"agents").mkdir(exist_ok=True)
             shutil.copy(ROOT/"roles/visual-critic.md",plugin/"agents")

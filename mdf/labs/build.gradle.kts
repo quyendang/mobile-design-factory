@@ -18,5 +18,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.19.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core-android:1.7.8") { isTransitive = false }
     implementation("androidx.activity:activity-compose:1.13.0")
 }

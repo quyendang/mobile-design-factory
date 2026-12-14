@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import time
-from . import workflow, preferences, mobbin
+from . import workflow, preferences, mobbin, taste, identity, consistency
 import zipfile
 from .backup import backup,restore
 
@@ -34,10 +34,23 @@ def parser():
         q.add_argument("--framework",choices=["swiftui","compose"])
         q.add_argument("--budget",type=int)
         q.add_argument("--rounds",type=int,choices=range(4))
+        q.add_argument("--consistency",action="store_true",default=None,help="require cross-screen creative review")
+        q.add_argument("--finalist-review",action="store_true",default=None,help="lock the initial selection and compare two finalists separately")
+        q.add_argument("--selection-review",action="store_true",default=None,help="separate visual and task scores and retain conflicting finalists")
+        q.add_argument("--individual-review", action="store_true", default=None, help="review each creative direction before comparing")
+        q.add_argument("--identity",action="store_true",default=None,help="plan product identity after UX selection")
+        q.add_argument("--directions",type=int,choices=range(1,5))
         q.add_argument("--seconds",type=int)
         q.add_argument("--new",action="store_true")
-    for name in ("status","next","pause","resume","cancel","retry","history","edit","direction"):
+    for name in ("status","next","pause","resume","cancel","retry","history","edit"):
         command(name).add_argument("--json",action="store_true")
+    q=command("direction")
+    q.add_argument("--json",action="store_true")
+    q.add_argument("--choose",help="auto or quick: pick a rendered direction")
+    q.add_argument("--reason")
+    command("identity")
+    command("directions")
+    command("compare").add_argument("--packet",action="store_true")
     command("rerun").add_argument("target")
     command("extend").add_argument("--seconds",type=int,required=True)
     q=command("finish")
@@ -58,7 +71,12 @@ def parser():
     q=command("prototype")
     q.add_argument("--test-path",type=int,nargs="+")
     q.add_argument("--tokens",action="store_true",help="read JSON on stdin")
+    q.add_argument("--calibrate",metavar="REF",help="one Creative screen for Studio comparison")
+    q.add_argument("--direction",help="render one explored direction (creative only)")
+    q.add_argument("--engine",choices=["structured","creative"],default="structured",
+                   help="creative reads {files, journey, controls} JSON on stdin")
     q=command("check")
+    q.add_argument("--packet",action="store_true")
     q.add_argument("--image")
     q.add_argument("--rect",nargs=4,type=int)
     q=command("refine")
@@ -81,7 +99,7 @@ def parser():
     q.add_argument("--os",choices=["18.6","27.1"],default="18.6")
     q.add_argument("--device",choices=["iPhone-16-Pro","iPhone-16e","iPhone-Duo"])
     q.add_argument("--theme",choices=["light","dark"],default="light")
-    q.add_argument("--locale",choices=["vi_VN","en_US"],default="en_US")
+    q.add_argument("--locale",choices=["vi_VN","en_US"],default="vi_VN")
     q.add_argument("--font",choices=["large","extra-extra-large","accessibility-large"],default="large")
     for name in ("critique","audit"):
         command(name)
@@ -105,8 +123,14 @@ def parser():
     q.add_argument("--revision",type=int,required=True)
     q.add_argument("--reason",required=True)
     q.add_argument("--concept")
+    q.add_argument("--direction")
     q=command("memory")
-    q.add_argument("op",choices=["save","edit","delete","find","export","import","enable","disable"])
+    q.add_argument("op",choices=["save","edit","delete","promote","profile","find","export","import","enable","disable"])
+    q.add_argument("--confirm",action="store_true")
+    q.add_argument("--image")
+    q.add_argument("--component")
+    q.add_argument("--verdict",choices=["approved","rejected"])
+    q.add_argument("--rating",type=float)
     q.add_argument("--scope",choices=["global","project"],default="project")
     q.add_argument("--note",default="")
     q.add_argument("--tags",default="")
@@ -155,15 +179,25 @@ def execute(a,db,home,root):
             opts.update(s["options"])
         if command not in ("init","analyze"):
             opts["intent"]=command
-        opts.update({k:v for k,v in vars(a).items() if (k in opts or k in ("rounds","seconds","budget","audience")) and v is not None})
+        opts.update({k:v for k,v in vars(a).items() if (k in opts or k in ("rounds","seconds","budget","audience","directions","identity","consistency","individual_review","selection_review","finalist_review")) and v is not None})
+        if opts.get("finalist_review"):
+            opts["selection_review"]=True
+        if opts.get("selection_review"):
+            opts["individual_review"]=True
         if a.mode is None and a.screen and command in ("design","redesign","improve") and (not s or a.new):
             opts["mode"]="quick"
-        if opts["mode"]=="quick" and a.count is None and (not s or a.new or a.mode):
-            opts["count"]=1
-        if not 1<=opts.get("budget",1)<=(5 if opts["mode"]=="quick" else 200) or not 1<=opts.get("seconds",1800)<=86400:
+        switched=bool(s and not a.new and a.mode and a.mode!=s["options"]["mode"])
+        if a.count is None and (not s or a.new or switched):
+            opts["count"]=workflow.MODES[opts["mode"]]["concepts"]
+        if switched:
+            extra["modeChanged"]=dict(previous=s["options"]["mode"],current=opts["mode"],newRun=True)
+        elif a.mode is None and opts["mode"]=="quick" and a.screen and (not s or a.new):
+            extra["modeChanged"]=dict(previous=None,current="quick",newRun=True,reason="--screen without --mode")
+        if not 1<=opts.get("budget",1)<=(workflow.MODES["quick"]["references"] if opts["mode"]=="quick" else 200) or not 1<=opts.get("seconds",1800)<=86400:
             raise ValueError("invalid research or time budget")
         if not s or a.new or opts!=s["options"]:
             s=new(pid,opts)
+            s["directionPolicy"]=1
         if command=="init" and s["revision"]:
             return s,{}
         if command!="init":
@@ -172,10 +206,46 @@ def execute(a,db,home,root):
             s,extra["scan"]=analyze(db,home,root,s)
     elif command in ("status","next"):
         return s,{}
+    elif command=="compare" and a.packet:
+        from . import explore
+        packet=explore.packet(home,s)
+        if packet.get("stage")=="finalists":
+            return s,packet
+        identity.review(home,s,packet)
+        examples=taste.examples(db,home,s,packet["frames"])
+        if examples:
+            packet["tasteExamples"]=examples
+        return s,packet
     elif command=="check":
         from . import evidence
         frames=evidence.batch(home,s)
         extra["screens"]=frames
+        extra["signals"]=quality.signals(quality.source_of(home,s,f"v{s['version']}-"))
+        extra["designDimensions"]=list(quality.DESIGN)
+        if "directions.json" in s["artifacts"]:
+            extra["neutrality"]=get(home,s,"directions.json").get("neutrality",[])
+        if a.packet:
+            examples=taste.examples(db,home,s,frames)
+            if examples:
+                extra["tasteExamples"]=examples
+            extra["brief"]=s["options"].get("brief","")
+            extra["platform"]=s["framework"]
+            identity.review(home,s,extra)
+            from . import surfaces
+            extra["marginColors"]={key:value for key in frames
+                                   if (value:=surfaces.sample(get(home,s,key)))}
+            pairs=consistency.comparisons(home,s,frames)
+            if pairs:
+                extra["consistency"]=pairs
+            extra["images"]={name:str(home/s["artifacts"][name]["path"]) for name in frames}
+            key=f"v{s['version']}-journey.json"
+            if key in s["artifacts"]:
+                extra["journey"]=get(home,s,key)
+            from .research import reviewer_context
+            extra.update(reviewer_context(home,s))
+            mapping=f"v{s['version']}-mapping.json"
+            bindings=get(home,s,mapping).get("applications",[]) if mapping in s["artifacts"] else []
+            extra["applications"]=[{k:v for k,v in item.items() if k in ("principle","screen","component")} for item in bindings]
         if a.image or a.rect:
             extra["sample"]=evidence.probe(home,frames,s,a.image,a.rect)
         return s,extra
@@ -194,10 +264,25 @@ def execute(a,db,home,root):
             return s,{"memory":a.op}
         if a.op not in {"delete","export"} and db.execute("SELECT 1 FROM sqlite_master WHERE name='optout'").fetchone() and db.execute("SELECT 1 FROM optout WHERE project=?",(pid,)).fetchone():
             raise ValueError("memory disabled")
+        if a.op=="profile":
+            return s,{"memory":taste.profile(root,taste.guidance(db,home,s))}
+        if a.op=="promote":
+            return s,{"memory":taste.promote(db,pid,a.id,a.confirm)}
+        if a.scope=="global" and a.op in ("save","edit","import"):
+            raise ValueError("use memory promote --id PROJECT_NOTE --confirm")
         if a.op=="import":
-            return s,{"memory":preferences.restore_notes(db,pid,a.scope,design.payload())}
+            return s,{"memory":preferences.restore_notes(db,pid,a.scope,design.payload(),home)}
         if a.op in ("save","edit"):
             preferences.validate(a.note,a.tags,a.kind)
+        if any(v is not None for v in (a.image,a.verdict,a.component,a.rating)):
+            design.require(a.op=="save" and a.confirm and a.kind=="explicit" and a.image,
+                           "visual save requires --image and --confirm")
+            return s,{"memory":taste.save(db,home,s,a.note,a.image,a.component,a.verdict,rating=a.rating,tags=a.tags)}
+        if a.op=="edit":
+            row=db.execute("SELECT * FROM memory WHERE scope=? AND id=?",(pid,a.id)).fetchone()
+            if row and row["context"]:
+                design.require(a.kind=="explicit" and not a.tags.startswith("token:"),"invalid visual edit")
+                a.tags=a.tags or row["tags"]
         return s,{"memory":memory(db,pid,a.op,a.scope,a.note,a.tags,a.kind,a.id)}
     elif command=="cancel":
         s["status"]="cancelled"
@@ -228,6 +313,8 @@ def execute(a,db,home,root):
             workflow.check(s)
         if s.get("fingerprint")!=discovery.scan(root,db,pid)[3]:
             raise ValueError("inputs changed, resume to analyze again")
+        if command in ("prototype","directions","direction","variant"):
+            design.require(not identity.pending(s),"submit identity before visual design")
         if command=="approve":
             if a.run!=s["runId"] or a.revision!=s["revision"] or a.phase!=s["phase"] or not a.reason.strip():
                 raise ValueError("stale approval or missing reason")
@@ -236,6 +323,8 @@ def execute(a,db,home,root):
             s["approvals"].append(dict(phase=a.phase,revision=a.revision,reason=a.reason,at=stamp(),concept=a.concept or s.get("selected"),checkpoint=workflow.digest(s)))
         if command=="approve" and a.phase=="brief":
             s.update(phase="research",status="pending")
+        elif command=="approve" and a.phase=="board":
+            s.update(phase="concepts",status="pending")
         elif command=="mobbin":
             mobbin.handle(a,s)
         elif command=="rate":
@@ -245,15 +334,44 @@ def execute(a,db,home,root):
             workflow.reset(s,a.target)
         elif command=="edit":
             workflow.edit(home,s,design.payload())
+        elif command=="compare":
+            from . import explore
+            explore.review(home,s,design.payload())
+            if "direction-selection.json" in s["artifacts"]:
+                extra["selectionReview"]=get(home,s,"direction-selection.json")
+            if "direction-final.json" in s["artifacts"]:
+                extra["finalReview"]=get(home,s,"direction-final.json")
+        elif command=="identity":
+            data=design.payload()
+            tasks=set()
+            if taste.enabled(db,pid):
+                try:
+                    profile=taste.profile(root,[])
+                    tasks={h["task"] for h in profile.get("hypotheses",[])}
+                except (ValueError,OSError):
+                    extra["tasteWarning"]="Invalid taste profile, continue without hypotheses."
+            identity.submit(home,s,data,workflow.mode(s)["directions"],tasks)
+        elif command=="directions":
+            from . import explore
+            explore.submit(home,s,design.payload(),s["options"].get("directions") or workflow.MODES[s["options"]["mode"]]["directions"],db)
+            extra["neutrality"]=get(home,s,"directions.json")["neutrality"]
+        elif command=="direction" and a.choose:
+            from . import explore
+            design.require(s["options"]["mode"]!="guided","guided needs approve direction --direction ID")
+            explore.choose(home,s,a.choose,a.reason or "",method="select",db=db)
         elif command=="direction":
-            design.require(s["phase"]=="prototype","select concept first")
+            design.require(s["phase"]=="prototype" and not s.get("exploration"),"select concept first or finish exploration")
             direction=design.payload()
             design.fields(direction,"hierarchy typography palette imagery motion")
             put(home,s,"direction.json",direction)
             if s["options"]["mode"]=="guided":
                 s.update(phase="direction",status="awaiting_approval")
+        elif command=="approve" and a.phase=="direction" and a.direction:
+            from . import explore
+            explore.choose(home,s,a.direction,a.reason,method="approve",db=db)
         elif command=="approve" and a.phase=="direction":
-            s.update(phase="prototype",status="pending")
+            design.require(not s.get("exploration"),"choose one explored direction with --direction ID")
+            s.update(phase="prototype",status="pending",directionApproved=True)
         elif command=="finish":
             design.require(s["phase"]=="approved","approval required")
             if a.remember:
@@ -269,12 +387,28 @@ def execute(a,db,home,root):
         elif command=="variant":
             native.variant(home,s)
         elif command=="prototype":
-            updates=design.payload() if a.tokens else {}
-            if not s.get("version"):
-                updates=preferences.apply(preferences.recall(db,pid),updates)
-            native.prototype(home,s,updates,a.test_path)
+            design.require(a.calibrate is None or (a.calibrate and a.engine=="creative" and not a.direction),
+                           "use --calibrate REF with --engine creative only")
+            design.require(s.get("directionApproved") is not False or a.direction or a.calibrate,"guided needs an approved visual direction, submit mdf direction first")
+            design.require(not (s.get("exploration") or {}).get("pending") or a.direction,"render the pending directions first")
+            design.require(not a.direction or a.engine=="creative","directions need the creative engine")
+            if a.engine=="creative":
+                design.require(not a.tokens and a.test_path is None,"creative takes files and journey, not tokens or --test-path")
+                if s.get("directionPolicy") and workflow.mode(s)["directions"]>1 and not (a.direction or a.calibrate):
+                    design.require(s.get("chosenDirection"),"render and compare directions before the full creative prototype")
+                native.creative(home,s,design.payload(),a.direction,a.calibrate)
+            else:
+                design.require(not consistency.enabled(s),"consistency needs --engine creative")
+                updates=design.payload() if a.tokens else {}
+                if not s.get("version"):
+                    updates=preferences.apply(preferences.recall(db,pid,s["options"]["mode"]=="quick"),updates)
+                native.prototype(home,s,updates,a.test_path)
         elif command in ("critique","audit","feedback","revise") or (command=="approve" and a.phase=="review"):
             quality.quality(a,home,s)
+            if taste.enabled(db,pid) and (command=="feedback" or command=="approve"):
+                extra["memorySuggestion"]=dict(scope="project",image=f'v{s["version"]}-screen.png',
+                    verdict="approved" if command=="approve" else "rejected" if a.kind=="reject" else None,
+                    note=a.reason if command=="approve" else a.note,requiresConfirmation=True)
         else:
             design.handle(a,home,s)
     if before!=json.dumps(s,sort_keys=True):
@@ -324,8 +458,20 @@ def run(a):
                     return dict(status="stopped")
         with transaction(db):
             state,extra=execute(a,db,home,root)
+            if a.cmd in ("compare","check") and a.packet:
+                return extra
             if a.cmd in START+("resume","next","status"):
-                extra["preferences"]=preferences.recall(db,state["projectId"])
+                if identity.pending(state):
+                    extra["identityContext"]=identity.context(home,state,workflow.mode(state)["directions"])
+                extra["preferences"]=taste.guidance(db,home,state)
+                if taste.enabled(db,state["projectId"]):
+                    try:
+                        profile=taste.profile(root,extra["preferences"])
+                        if any(profile.values()):
+                            profile["matchedReferences"]=taste.observed_matches(home,state,profile["likedApps"])
+                            extra["taste"]=profile
+                    except (ValueError,OSError):
+                        extra["tasteWarning"]="Invalid taste file. Check MDF_TASTE_FILE or .mdf/taste.json."
         if a.cmd=="memory" and a.op=="export":
             return {"schemaVersion":1,**extra}
         return {**state,**extra,"home":str(home),"workflow":workflow.describe(state)}

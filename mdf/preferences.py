@@ -16,11 +16,14 @@ def validate(note,tags,kind):
             raise ValueError("invalid numeric token preference")
 
 
-def restore_notes(db,pid,scope,data):
+def restore_notes(db,pid,scope,data,home=None):
+    from . import taste
+    def identity(n):
+        return tuple(n.get(k) for k in ("tags","note","kind","context","component","verdict"))
     items=data.get("memory")
     if not isinstance(items,list) or len(items)>1000:
         raise ValueError("expected memory array with at most 1000 entries")
-    existing={(n["tags"],n["note"],n["kind"]) for n in memory(db,pid,"export",scope)}
+    existing={identity(n) for n in memory(db,pid,"export",scope)}
     count=0
     for item in reversed(items):
         if not isinstance(item,dict):
@@ -29,19 +32,27 @@ def restore_notes(db,pid,scope,data):
         validate(note,tags,kind)
         if item.get("scope")!=("global" if scope=="global" else pid):
             raise ValueError("memory scope mismatch")
-        if (tags,note,kind) in existing:
+        values=None
+        if any(item.get(k) is not None for k in ("screen","component","capture_sha","context","verdict")):
+            state,ctx,_=taste.resolve(db,home,pid,item)
+            if kind!="explicit" or tags.startswith("token:"):
+                raise ValueError("invalid visual preference")
+            values=taste.details(home,state,ctx["image"],item.get("component"),item.get("verdict"),ctx.get("pin"),ctx.get("rating"))
+        if identity(item) in existing:
             continue
         created=datetime.fromisoformat(item["created"])
         if not created.tzinfo or created>datetime.now(timezone.utc):
             raise ValueError("invalid preference date")
         entry=memory(db,pid,"save",scope,note,tags,kind)
         db.execute("UPDATE memory SET created=? WHERE id=?",(created.astimezone(timezone.utc).isoformat(),entry["id"]))
-        existing.add((tags,note,kind))
+        if values:
+            taste.attach(db,entry["id"],values)
+        existing.add(identity(item))
         count+=1
     return {"imported":count}
 
 
-def recall(db,pid):
+def recall(db,pid,project_only=False):
     if db.execute("SELECT 1 FROM optout WHERE project=?",(pid,)).fetchone():
         return []
     cutoff=(datetime.now(timezone.utc)-timedelta(days=180)).isoformat()
@@ -52,9 +63,9 @@ def recall(db,pid):
     for row in notes:
         n=dict(row)
         k=n["tags"]
-        if n["created"]<cutoff:
+        if n["created"]<cutoff or (project_only and n["scope"]!=pid):
             continue
-        if KEY.fullmatch(k):
+        if KEY.fullmatch(k) and not n["context"]:
             if k in seen:
                 continue
             seen.add(k)

@@ -2,7 +2,38 @@ from . import evidence
 from .design import fields,require,payload
 from .storage import put,get,stamp,uid
 
-WEIGHTS={"visual":20,"platform":20,"ux":20,"consistency":10,"originality":10,"feasibility":10,"accessibility":10}
+import re
+
+# Design gate, scored by the independent critic from runtime images. 10 is best on every
+# dimension (templateRepetition 10 = no repeated template). Never averaged with technical checks.
+DESIGN=("sophistication","nativeAuthenticity","interaction","identity","templateRepetition",
+        "webLeakage","customization","noise","referenceAlignment","consistency")
+THRESHOLD=7
+GENERIC=re.compile(r"chưa đẹp|không đẹp|xấu|chưa (?:đủ )?premium|không premium|chưa tinh tế|cần đẹp hơn|"
+                   r"(?:trông|nhìn) (?:giống|như) ai(?: làm)?|ai[- ]generated|looks? (?:like )?ai|not premium|"
+                   r"looks? generic|generic|ugly|not (?:beautiful|pretty|nice)|needs? polish",re.I)
+# Hints for the critic, counted from source. Not verdicts: a pattern can be right for the product.
+SIGNALS=dict(
+    fullWidthControls=r"maxWidth:\s*\.infinity|fillMaxWidth\(\)",
+    roundedContainers=r"RoundedRectangle|cornerRadius|\.rect\(cornerRadius|RoundedCornerShape|clipShape\(\.capsule|Capsule\(\)",
+    backgrounds=r"\.background\(|Surface\(|Card\(",
+    gradients=r"LinearGradient|RadialGradient|AngularGradient|Brush\.\w*Gradient",
+    accentUses=r"\.tint\b|accentColor|\.foregroundStyle\(\.tint|colorScheme\.primary|colors\.primary",
+    chipsAndBadges=r"\.badge\(|Chip\(|Badge\(",
+    customDrawing=r"Canvas\s*[({]|Path\s*[{(]|drawLine|drawCircle",
+    handDrawnNavigation=r"chevron\.left|ArrowBack|\"[‹›←→]\"",
+    systemControls=r"\b(?:Toggle|Stepper|Picker|Slider|DatePicker|Menu|TextField|TabView|Switch|Checkbox|RadioButton|"
+                   r"SegmentedButton|TopAppBar|NavigationBar|ModalBottomSheet)\b|\.(?:searchable|swipeActions|contextMenu|sheet|confirmationDialog)\b")
+
+
+def signals(source):
+    text=source.decode(errors="replace") if isinstance(source,bytes) else source
+    return {k:len(re.findall(v,text)) for k,v in SIGNALS.items()}
+
+
+def source_of(home,s,prefix):
+    name="Lab.swift" if s["framework"]=="SwiftUI" else "MainActivity.kt"
+    return get(home,s,prefix+name)
 
 
 def quality(a,home,s):
@@ -16,12 +47,19 @@ def quality(a,home,s):
         require(s["phase"]=="critique","not at critique")
         report=payload()
         fields(report,"reviewer observed capture")
-        require(report["capture"]==capture["sha256"] and report["reviewer"] in {"independent","separate-pass"},"wrong evidence")
+        require(report["capture"]==capture["sha256"] and report["reviewer"] in {"independent","human","separate-pass"},"wrong evidence")
+        if (s.get("exploration") or {}).get("reviewPolicy"):
+            require(report["reviewer"] in {"independent","human"},"independent final critic required for reviewed directions")
         observations=report.get("frames",{})
+        if isinstance(observations,list):  # critics often return frames as a list; key them by hash
+            names={m:k for k,m in hashes.items()}
+            observations={names.get(f.get("sha256") if isinstance(f,dict) else None,"?"):f for f in observations}
+            report["frames"]=observations
         require(isinstance(observations,dict) and observations.keys()==frames.keys(),"review all runtime screens")
         for key,item in observations.items():
             fields(item,"observed")
             require(item.get("sha256")==hashes[key],"wrong screen evidence")
+        refs={r["id"]:r for r in get(home,s,"references.json")} if "references.json" in s["artifacts"] else {}
         report["comparison"]=evidence.compare(home,s,frames)
         report["probes"]=[evidence.probe(home,frames,s,x["image"],x["rect"]) for x in report.get("probes",[])]
         for pair in report["comparison"]:
@@ -29,13 +67,39 @@ def quality(a,home,s):
         require(isinstance(report["issues"],list),"invalid issues")
         for issue in report["issues"]:
             require(issue.get("image") in frames,"unknown issue image")
-            fields(issue,"location severity issue reason fix principle")
+            fields(issue,"location severity issue rootCause reason fix principle")
             require(issue["severity"] in ("minor","major","blocking") and 0<=issue["confidence"]<=1,"invalid severity/confidence")
+            require(issue.get("gate") in ("technical","design"),"issue gate is technical or design")
+            w,h=frames[issue["image"]]["viewportPx"]
+            r=issue.get("rect")
+            require(isinstance(r,list) and len(r)==4 and all(type(x)==int for x in r) and 0<=r[0]<r[2]<=w and 0<=r[1]<r[3]<=h,
+                    "issue needs rect [left,top,right,bottom] in image pixels")
+            require(len(GENERIC.sub("",issue["issue"]).strip())>=15,"be specific: name what is wrong in the region, not a general impression")
+            require(issue.get("ref") is None or issue["ref"] in refs,"unknown reference in issue")
+        from . import consistency
+        consistency.validate(home,s,frames,report)
+        design=report.get("design")
+        require(isinstance(design,dict) and design.keys()==set(DESIGN),"score every design dimension: "+", ".join(DESIGN))
+        for key,item in design.items():
+            fields(item,"reason")
+            require(type(item.get("score")) in (int,float) and 0<=item["score"]<=10,"invalid design score "+key)
+            require(isinstance(item.get("images"),list) and item["images"] and set(item["images"])<=frames.keys(),
+                    key+": cite the runtime images it is based on")
+        comparisons=report.get("comparisons",[])
+        require(isinstance(comparisons,list),"invalid comparisons")
+        if any(r["kind"]=="product" for r in refs.values()):
+            require(comparisons,"compare the runtime screens side by side with at least one product reference")
+        for c in comparisons:
+            fields(c,"aspect observation")
+            require(c.get("image") in frames and c.get("ref") in refs,"comparison needs a runtime image and a reference id")
+        from .research import check_comparisons
+        check_comparisons(home,s,prefix,frames,comparisons)
+        report["signals"]=signals(source_of(home,s,prefix))
         for x in report["probes"]:
             if not x["passed"]:
-                report["issues"].append(dict(image=x["image"],location=str(x["rect"]),severity="blocking",
-                    issue="Low text contrast",reason=str(x["ratio"]),fix="Restore semantic label foreground",
-                    principle="text contrast",confidence=.95))
+                report["issues"].append(dict(image=x["image"],location=str(x["rect"]),severity="blocking",gate="technical",
+                    issue="Low text contrast",rootCause="foreground and background too close",reason=str(x["ratio"]),
+                    fix="Restore semantic label foreground",principle="text contrast",confidence=.95,rect=x["rect"]))
         order={"blocking":0,"major":1,"minor":2}
         report["issues"].sort(key=lambda i:(order[i["severity"]],-i["confidence"]))
         put(home,s,prefix+"critique.json",report)
@@ -47,27 +111,25 @@ def quality(a,home,s):
         require(report["capture"]==capture["sha256"] and report["source"]==capture["source"],"wrong revision")
         critique=get(home,s,prefix+"critique.json")
         require({k:v["sha256"] for k,v in critique["frames"].items()}==hashes,"outdated critique")
-        issues=critique["issues"]
-        blockers=[i["issue"] for i in issues if i["severity"] in ("major","blocking")]
+        require("design" in critique,"critique predates the design gate, run critique again")
+        for key in ("scores","total"):  # the author never scores design
+            report.pop(key,None)
+        serious=[i for i in critique["issues"] if i["severity"] in ("major","blocking")]
+        technical=[i["issue"] for i in serious if i["gate"]=="technical"]
         for key in ("accessibility","noClipping","matchesBrief","researchValid"):
             if report.get(key) is not True:
-                blockers.append(key+" not verified")
-        fields(report,"alignment hierarchy platform usability contrast")
-        report["captures"]=hashes
-        total=0
-        for key,weight in WEIGHTS.items():
-            item=report["scores"][key]
-            fields(item,"reason evidence")
-            score=item["score"]
-            require(type(score) in (int,float) and 0<=score<=10,"invalid score")
-            total+=score*weight/10
-            if score<7:
-                blockers.append(key+" below 7")
-        if total<85:
-            blockers.append("score below 85")
-        report.update(total=round(total,2),blockers=blockers,heuristic=True)
+                technical.append(key+" not verified")
+        if s.get("engine")=="creative" and prefix+"controls.json" not in s["artifacts"]:
+            technical.append("control audit missing")
+        design=[i["issue"] for i in serious if i["gate"]=="design"]
+        scores={k:x["score"] for k,x in critique["design"].items()}
+        design+=[k+" below "+str(THRESHOLD) for k,x in scores.items() if x<THRESHOLD]
+        blockers=technical+design
+        report.update(captures=hashes,blockers=blockers,heuristic=True,
+                      gates=dict(technical=dict(passed=not technical,failures=technical),
+                                 design=dict(passed=not design,failures=design,scores=scores,reviewer=critique["reviewer"])))
         put(home,s,prefix+"audit.json",report)
-        s.update(score=report["total"],phase="refine" if blockers else "review",
+        s.update(score=round(sum(scores.values())/len(scores),1),phase="refine" if blockers else "review",
                  status="blocked" if blockers else "awaiting_approval",blockers=blockers)
     elif a.cmd=="approve":
         audit=get(home,s,prefix+"audit.json")
@@ -113,6 +175,7 @@ def refine(a,db,home,root):
     with transaction(db):
         pid,s=current(db,root)
         workflow.check(s)
+        require(s.get("engine")!="creative","creative lab: submit revised source with mdf prototype --engine creative")
         require(s["phase"]=="refine" and s["status"]=="blocked" and s["revision"]==a.revision
                 and s["runId"]==a.run,"need current failed gate or revision request")
         require(discovery.scan(root,db,pid)[3]==s["fingerprint"],"inputs changed")
@@ -122,6 +185,9 @@ def refine(a,db,home,root):
         require(all(x==paths[0] for x in paths),"use manual revision for multiple journeys")
         quality(Namespace(cmd="revise",manual=False),home,s)
         old=s["designRevision"]
+        mapping=f"v{s['version']}-mapping.json"
+        if mapping in s["artifacts"]:
+            changes.setdefault("applications",get(home,s,mapping).get("applications",[]))
         native.prototype(home,s,changes,paths[0])
         require(s["designRevision"]>old,"no source change, supply revised tokens")
         save(db,s,"refine")

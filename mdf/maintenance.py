@@ -47,6 +47,12 @@ def render_unlocked(a,db,home,root):
         # Keep the build receipt for diagnostics, but never checkpoint half a journey.
         original=state["artifacts"].copy()
         adapter.render(home,state,a)
+        from .explore import after_render
+        if state.get("calibrating") and state["status"]!="failed":
+            state.pop("calibrating")
+            state.update(phase="prototype",status="pending",freshTokens=True)
+        else:
+            after_render(state,home)
         if state["status"]=="failed":
             log=f'v{state.get("version",0)}-build.log'
             if log in state["artifacts"]:

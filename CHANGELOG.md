@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.0-dev.17 · Development preview
+
+- Explore multiple SwiftUI and Jetpack Compose directions, check product identity across screens and review native runtime captures.
+- Review one direction at a time with `--individual-review`. Use `--selection-review` to assess visual appeal, support for the task and product identity separately.
+- Opt into `--finalist-review` to lock the initial selection and compare two candidates on the same screens. Guided mode leaves the choice to you.
+- [Browse the blind review gallery](docs/winners.md) for examples and scoring context.
+
 ## 1.0.1 · Mobbin access
 
 - Check the active host before accepting live references in Guided, Auto and Quick.

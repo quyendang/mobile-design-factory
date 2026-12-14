@@ -6,7 +6,9 @@ MDF giúp bạn thử nhiều cách hoàn thành cùng một tác vụ, chọn p
 
 ## Thử ngay với dữ liệu mẫu
 
-Cần Python 3.12 trở lên và SQLite hỗ trợ FTS5. Tải [MDF-1.0.1.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-1.0.1.zip), giải nén rồi mở Terminal trong thư mục `MDF`.
+[Xem 16 concept thắng hoặc đồng hạng](winners.md). Điểm là trung bình các màn trong từng lượt chấm mù của một người. Điểm bản sắc được tính riêng.
+
+Để dùng 1.1.0-dev.17, mở Terminal tại thư mục mã nguồn, dùng Python 3.12 trở lên có SQLite FTS5 và chạy `python3 scripts/package.py`. Nếu đã cài cả hai plugin, dùng `python3 scripts/install.py update --host both`. Với Claude Desktop, chạy `python3 scripts/desktop.py` rồi mở thư mục MDF-Desktop-1.1.0-dev.17 trong phiên Code Local.
 
 ```sh
 python3 scripts/studies.py

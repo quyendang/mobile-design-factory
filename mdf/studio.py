@@ -8,7 +8,7 @@ from importlib.resources import files
 from pathlib import Path
 from .storage import get,save,connect,transaction,current,stamp,uid,folder
 from .quality import feedback,quality
-from . import discovery
+from . import discovery, taste
 from .workflow import digest
 from argparse import Namespace
 import re
@@ -63,6 +63,16 @@ def decide(home,db,root,req):
                 and meta["concept"]==s["selected"]),"historical revision")
         feedback(s,req["note"],req["kind"],req["revision"],req.get("pin"))
         s["feedback"][-1].update(image=key,version=version,screen=meta["screen"],concept=meta["concept"],capture=meta["sha256"])
+    if req.get("remember") is True:
+        require(action in ("feedback","approve"),"invalid memory action")
+        key=req["image"]
+        if action=="approve":
+            meta=get(home,s,key.removesuffix("screen.png")+"capture.json")
+            require(meta["source"]==get(home,s,f'v{s["version"]}-capture.json')["source"]
+                    and meta["concept"]==s["selected"] and s["artifacts"][key]["sha256"]==req["sha256"],
+                    "wrong approval image")
+        verdict="approved" if action=="approve" else "rejected" if req["kind"]=="reject" else None
+        taste.save(db,home,s,req["note"],key,req.get("component"),verdict,req.get("pin"))
     save(db,s,action)
 
 
@@ -72,7 +82,7 @@ def page(home,db,active,interactive,run=None):
         s=json.loads(row[1])
         if not interactive and s["projectId"]!=active:
             continue
-        summary=dict(name=Path(row[0]).name,id=s["projectId"],phase=s["phase"],count=len(s.get("concepts",[])))
+        summary=dict(name=Path(row[0]).name,id=s["projectId"],phase=s["phase"],count=len(s.get("concepts",[])),mode=s["options"].get("mode","guided"))
         projects.append(summary)
         if s["projectId"]==active:
             recent=s["runId"]
@@ -83,6 +93,7 @@ def page(home,db,active,interactive,run=None):
             content={**s,"workflow":describe(s),"name":summary["name"],"live":interactive}
             content["live"]=interactive and recent==s["runId"]
             content["session"]=interactive
+            content["canRemember"]=content["live"] and taste.enabled(db,active)
             content["runs"]=[dict(row) for row in db.execute("""SELECT id,json_extract(state,'$.phase') phase,
                     json_extract(state,'$.status') status FROM runs WHERE project=? ORDER BY rowid DESC""",(active,))] if interactive else []
             content["events"]=[dict(row) for row in db.execute("""SELECT at,action,json_extract(state,'$.revision') revision,

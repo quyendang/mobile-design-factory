@@ -40,7 +40,7 @@ def payload():
 def plan(home,s):
     screens=get(home,s,"screen-inventory.json")["candidates"]
     opts=s["options"]
-    return dict(**sources.strategy(home,s),task=opts["brief"],screens=[opts["screen"]] if opts["screen"] else [x["value"] for x in screens],
+    return dict(referenceSchema=2,**sources.strategy(home,s),task=opts["brief"],screens=[opts["screen"]] if opts["screen"] else [x["value"] for x in screens],
                 platforms=s["targets"],providers=["local","official","browser","mobbin"],disabled=[],
                 mobbin={"access":"host_required","check":"mdf mobbin check","fallback":"explicit skip only","mode":"standard","storage":"screen links and observations only"},
                 budget=opts.get("budget",5 if opts["mode"]=="quick" else 40),
@@ -54,9 +54,13 @@ def evidence(home,s,data):
     refs=data["references"]
     require(isinstance(refs,list) and 1<=len(refs)<=research["budget"],"reference budget or no evidence")
     seen=set()
+    previews={}
     for r in refs:
         fields(r,"id app platform screen pattern provider source location observed reason restrictions kind")
         identifier(r["id"])
+        sources.details(r)
+        require("preview" not in r and ("storeLocal" not in r or
+                (r["provider"]=="local" and type(r["storeLocal"]) is bool)),"local storage requires a local reference")
         require(r["kind"] in ("product","concept") and r["provider"] in research["providers"],"unsupported reference")
         require(r.get("viewed") is True and len(r["observed"])>=24,"must inspect actual image and describe visible structure")
         require(isinstance(r.get("relevance"),(float,int)) and .5<=r["relevance"]<=1,"low relevance")
@@ -72,11 +76,17 @@ def evidence(home,s,data):
             require(raw.startswith((b"\x89PNG\r\n\x1a\n",b"\xff\xd8\xff")) or raw[8:12]==b"WEBP","invalid image")
             key=hashlib.sha256(raw).hexdigest()
             r["sha256"]=key
+            if r.get("storeLocal"):
+                require(raw.startswith(b"\x89PNG\r\n\x1a\n") and raw[12:16]==b"IHDR" and raw[-8:-4]==b"IEND",
+                        "Studio preview requires an authorized PNG")
+                r["preview"]="reference-"+key+".png"
+                previews[r["preview"]]=raw
         elif r["provider"]=="mobbin":
             # Host observes a screen. Never fetch or persist signed asset URLs.
             allowed={"id","app","platform","screen","pattern","provider","source","location","observed",
                      "reason","restrictions","kind","viewed","relevance","captured","ageReason","observedOn","confidence","os"}
-            require(r.keys()<=allowed and all(type(v) in (str,int,float,bool,type(None)) for v in r.values()),
+            annotations={"regions","components","typography","geometry"}
+            require(r.keys()<=allowed|annotations and all(type(v) in (str,int,float,bool,type(None)) for k,v in r.items() if k not in annotations),
                     "only screen metadata is supported")
             require(r["platform"].casefold() in ("ios","web"),"label the original Mobbin platform")
             require(re.fullmatch(r"https://mobbin\.com/screens/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",r["source"]),
@@ -103,13 +113,20 @@ def evidence(home,s,data):
     dna=data["dna"]
     fields(dna,"adopt avoid rationale platform unknown")
     sources.index(home,s,refs,dna)
+    for name,raw in previews.items():
+        put(home,s,name,raw)
     put(home,s,"references.json",refs)
     put(home,s,"design-dna.json",dna)
-    readable={k:v for k,v in dna.items() if k!="mapping"}
+    readable={k:v for k,v in dna.items() if k not in ("mapping","principles")}
+    if dna.get("principles"):
+        readable["Principles"]="\n".join(f"- {p['id']} · {p['statement']} → {', '.join(p['applyTo'])}" for p in dna["principles"])
     if dna.get("mapping"):
         readable["Mapping"]="\n".join(f"- {m['ref']} · {m['principle']} → {m['native']}" for m in dna["mapping"])
     put(home,s,"design-dna.md","# Design DNA\n\n"+"\n\n".join(f"## {k}\n\n{v}" for k,v in readable.items()))
-    s.update(phase="concepts",status="pending")
+    if s["options"]["mode"]=="guided":
+        s.update(phase="board",status="awaiting_approval")
+    else:
+        s.update(phase="concepts",status="pending")
 
 
 def validate_flow(concept,allowed):
@@ -251,5 +268,7 @@ def handle(a,home,s):
         s["selection"]=dict(concept=a.concept,revision=s["revision"],reason=a.reason,method=a.cmd,
                             digest=s["artifacts"]["concepts.json"]["sha256"])
         s.update(selected=a.concept,phase="prototype",status="pending")
+        if s["options"]["mode"]=="guided":
+            s["directionApproved"]=False
     else:
         raise ValueError("invalid design phase")

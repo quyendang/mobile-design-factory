@@ -60,13 +60,13 @@ struct SavedRoutes: View {
             ForEach(routes) { route in
                 RouteRow(route: route, spec: flow.spec(route), dark: paint.dark)
                     .swipeActions {
-                        Button("Remove from saved", systemImage: "bookmark.slash", role: .destructive) { remove(route.id) }
+                        Button("Bỏ lưu", systemImage: "bookmark.slash", role: .destructive) { remove(route.id) }
                     }
             }
         }
         .overlay {
             if routes.isEmpty {
-                ContentUnavailableView("No saved walks yet", systemImage: "bookmark")
+                ContentUnavailableView("Chưa có tuyến đã lưu", systemImage: "bookmark")
             }
         }
     }

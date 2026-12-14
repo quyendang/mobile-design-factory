@@ -44,7 +44,7 @@ def connect(home):
     db.row_factory=sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     version=db.execute("PRAGMA user_version").fetchone()[0]
-    if version>2:
+    if version>3:
         db.close()
         raise ValueError("newer database, upgrade MDF")
     if not version:
@@ -52,16 +52,23 @@ def connect(home):
         db.executescript(SCHEMA)
     try:
         with transaction(db):
-            if db.execute("PRAGMA user_version").fetchone()[0]==1:
+            old=db.execute("PRAGMA user_version").fetchone()[0]
+            if old<3:
                 if version:
                     from .backup import backup
                     with contextlib.closing(sqlite3.connect(database)) as reader:
-                        backup(home,reader,"preview-")
+                        backup(home,reader,"preview-" if old==1 else "v2-")
+            if old==1:
                 db.execute("CREATE TABLE IF NOT EXISTS optout(project TEXT PRIMARY KEY)")
                 db.execute("CREATE INDEX IF NOT EXISTS event_run ON events(run,at)")
                 db.execute("CREATE INDEX IF NOT EXISTS project_runs ON runs(project)")
                 db.execute("CREATE INDEX IF NOT EXISTS memory_scope ON memory(scope,created)")
-                db.execute("PRAGMA user_version=2")
+            if old<3:
+                columns={row[1] for row in db.execute("PRAGMA table_info(memory)")}
+                for name in ("screen","component","capture_sha","verdict","context"):
+                    if name not in columns:
+                        db.execute("ALTER TABLE memory ADD COLUMN "+name+" TEXT")
+                db.execute("PRAGMA user_version=3")
     except BaseException:
         db.close()
         raise
@@ -157,6 +164,9 @@ def current(db,root,create=False):
 def memory(db,project,op,scope,note="",tags="",kind="explicit",identifier=None):
     key="global" if scope=="global" else project
     if op in {"save","edit","delete"}:
+        previous=None
+        if op=="edit":
+            previous=db.execute("SELECT screen,component,capture_sha,verdict,context FROM memory WHERE scope=? AND id=?",(key,identifier)).fetchone()
         if op!="save":
             if not db.execute("DELETE FROM memory WHERE scope=? AND id=?",(key,identifier)).rowcount:
                 raise ValueError("preference not found in scope")
@@ -166,7 +176,9 @@ def memory(db,project,op,scope,note="",tags="",kind="explicit",identifier=None):
         if op!="delete":
             if not note.strip() or len(note)>4000 or (key=="global" and kind!="explicit"):
                 raise ValueError("global memory requires an explicit preference, note 1..4000")
-            db.execute("INSERT INTO memory VALUES(?,?,?,?,?,?)",(identifier,key,note,kind,tags,stamp()))
+            db.execute("INSERT INTO memory(id,scope,note,kind,tags,created) VALUES(?,?,?,?,?,?)",(identifier,key,note,kind,tags,stamp()))
+            if previous:
+                db.execute("UPDATE memory SET screen=?,component=?,capture_sha=?,verdict=?,context=? WHERE id=?",(*previous,identifier))
             db.execute("INSERT INTO search VALUES(?,?)",(identifier,fold(tags+" "+note)))
         return {"id":identifier,"operation":op}
     if op=="find":

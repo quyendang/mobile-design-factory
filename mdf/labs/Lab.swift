@@ -32,7 +32,7 @@ struct LabNavigation: View {
                         .navigationTitle(result.title)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") {
+                                Button("Xong") {
                                     stack.removeAll()
                                     presented = nil
                                 }.accessibilityIdentifier("reset")
@@ -44,7 +44,7 @@ struct LabNavigation: View {
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button("Close", systemImage: "xmark") { presented = nil }
+                                Button("Đóng", systemImage: "xmark") { presented = nil }
                                     .accessibilityIdentifier("reset")
                             }
                         }
@@ -136,7 +136,7 @@ struct StepView: View {
         .toolbar {
             if isChart {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(showChart ? "Hide chart" : "Show chart",
+                    Button(showChart ? "Ẩn biểu đồ" : "Hiện biểu đồ",
                            systemImage: showChart ? "chart.bar.fill" : "chart.bar") {
                         withAnimation(reduceMotion ? nil : .default) { showChart.toggle() }
                     }.accessibilityIdentifier("chart.visibility")

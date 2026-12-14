@@ -1,10 +1,24 @@
 ![Mobile Design Factory — native prototypes with SwiftUI and Jetpack Compose](docs/images/cover.png)
 
-# Mobile Design Factory
+# Mobile Design Factory · 1.1.0-dev.17
 
 **Explore several ways to solve a mobile UX problem, then run the strongest idea as a native app.** MDF connects Codex or Claude Code to a local CLI, an interactive review workspace and isolated SwiftUI and Jetpack Compose labs.
 
-[Download v1.0.1](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.1) · [User guide](docs/guide.md) · [Claude Desktop](docs/claude-desktop.md) · [Tiếng Việt](docs/vi.md) · [MIT license](LICENSE)
+[Stable release 1.0.1](https://github.com/quyendang/mobile-design-factory/releases/tag/v1.0.1) · [User guide](docs/guide.md) · [Claude Desktop](docs/claude-desktop.md) · [Tiếng Việt](docs/vi.md) · [MIT license](LICENSE)
+
+## Blind review winners
+
+| **Khung phim** · S10.13 L · 8.75/10 | **Nhìn Chim** · S10.12 C · 9.00/10 | **Một Ly** · S10.11 X · 9.50/10 |
+| --- | --- | --- |
+| ![Khung phim](docs/images/winners/cinema.jpg) | ![Nhìn Chim](docs/images/winners/birds.jpg) | ![Một Ly](docs/images/winners/tea.jpg) |
+
+Each pair shows two iOS screens from one concept. One reviewer scored each screen out of 10 before the labels were revealed. The mean excludes identity scores. These examples came from different rounds and versions.
+
+[Explore 16 winning concepts, including ties](docs/winners.md) · [See what changed in dev.17](CHANGELOG.md)
+
+In the cinema round, the reviewer preferred **Khung phim** for showtimes. All three seat maps tied. The shortlist had already dropped Khung phim, so the extra review could not recover it. The optional `--finalist-review` flow records the first and last decisions against the same screenshots. You can inspect both in Review Studio.
+
+## A sample brief
 
 > Use MDF in Guided mode. Help a walker find and save a route before work in 30 minutes. Show me three different ways to choose a walk. Keep the app native, warm and minimal. Ask me before building a prototype.
 
@@ -28,7 +42,7 @@ On systems without the macOS `open` command, open `reports/Concepts.html` in a b
 
 ## Install for your AI host
 
-From the checkout after packaging, or from the extracted `MDF/` directory in [MDF-1.0.1.zip](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-1.0.1.zip), run one install command. The corresponding host CLI must already be on your PATH.
+For **1.1.0-dev.17**, build from this checkout with `python3 scripts/package.py`. The stable release linked above contains 1.0.1. Make sure each selected host CLI is on your PATH. For a first installation, run the following.
 
 ```sh
 python3 scripts/install.py install --host codex
@@ -38,7 +52,11 @@ mdf --version
 mdf doctor
 ```
 
-Open a new host session in a project you want to analyze. Ask Codex to use **mdf-design**, or invoke **/mdf:design** in Claude Code. For Claude Desktop, [download the standalone starter](https://github.com/quyendang/mobile-design-factory/releases/download/v1.0.1/MDF-Desktop-1.0.1.zip) and follow the [folder setup](docs/claude-desktop.md). The host supplies reasoning and vision. MDF has no separate AI key. Host plans, research services and their usage limits still apply.
+To upgrade an existing installation, use `python3 scripts/install.py update --host both` after packaging. Select just the host you installed if you use only one. Restart the host and start a fresh session. Ask Codex to use **mdf:mdf-design** or invoke **/mdf:design** in Claude Code.
+
+For Claude Desktop, run `python3 scripts/desktop.py` and open **MDF-Desktop-1.1.0-dev.17** in a local Code session. Use **/mdf-design**. [Desktop setup](docs/claude-desktop.md)
+
+The host supplies reasoning and vision. MDF has no separate AI key. Host plans, research services and their usage limits still apply.
 
 ## From a brief to a decision
 

@@ -11,7 +11,8 @@ class Recall(unittest.TestCase):
     start=test_pipeline.Pipeline.start
     def test_next_design(self):
         self.run_cli("design")
-        self.run_cli("memory","save","--scope","global","--note","10","--tags","token:row")
+        source=self.run_cli("memory","save","--note","10","--tags","token:row")["memory"]["id"]
+        self.run_cli("memory","promote","--id",source,"--confirm")
         self.run_cli("memory","save","--note","6","--tags","token:row")
         self.run_cli("memory","save","--note","8","--tags","token:row","--kind","inferred")
         self.run_cli("memory","save","--note","Quá nhiều thẻ","--tags","reject:cards")
@@ -21,7 +22,7 @@ class Recall(unittest.TestCase):
         self.start()
         self.run_cli("concepts",data=FLOWS)
         self.run_cli("select","--concept","browse","--reason","test")
-        s=self.run_cli("prototype")
+        s=self.run_cli("prototype","--tokens",data=test_pipeline.ACCENT)
         self.assertEqual(json.loads((self.home/s["artifacts"]["v1-tokens.json"]["path"]).read_text())["row"],6)
         self.project=ROOT/"examples/Ledger"
         self.assertEqual([m["note"] for m in self.run_cli("design")["preferences"]],["10"])

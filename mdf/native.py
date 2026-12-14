@@ -8,7 +8,7 @@ import shutil
 import struct
 import subprocess
 from datetime import datetime, timezone
-from . import system
+from . import system, research
 from importlib.resources import files
 from .design import require
 from .storage import put,get,folder,stamp,uid
@@ -33,7 +33,13 @@ def prototype(home,s,changes,steps=None):
     flow=next(c for c in get(home,s,"concepts.json") if c["id"]==s["selected"])
     v=s.get("version",0)+1
     prefix=f"v{v}-"
-    old=get(home,s,f"v{v-1}-tokens.json") if v>1 and not s.pop("freshTokens",False) else DEFAULT
+    fresh=s.pop("freshTokens",False)
+    old=get(home,s,f"v{v-1}-tokens.json") if v>1 and not fresh else DEFAULT
+    # No inherited house palette: the first build of a run needs colors chosen from the brief.
+    require(v>1 and not fresh or {"light","dark"}<=changes.keys(),
+            "no default palette: choose light and dark accent from the product, audience and chosen direction (--tokens)")
+    changes=dict(changes)
+    decisions=changes.pop("applications",[])
     tokens,system_spec=system.resolve(flow,old,changes)
     compact=json.dumps(flow,ensure_ascii=False,separators=(",",":")).encode()
     data=base64.b64encode(compact).decode()
@@ -46,6 +52,7 @@ def prototype(home,s,changes,steps=None):
         node=graph[node["actions"][index]["to"]]
         expected_screens.append(node["id"])
     require(node["layout"]=="result","test must reach result")
+    applied=research.applications(home,s,decisions,[flow["screens"][0]["id"],*expected_screens],tokens["components"])
     if target=="swiftui":
         payload={**flow,"style":tokens}
         data=base64.b64encode(json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()).decode()
@@ -87,13 +94,95 @@ def prototype(home,s,changes,steps=None):
         put(home,s,prefix+"test-path.json",dict(path=path,screens=expected_screens))
         mapping=dict(navigation="BackHandler + rememberSaveable",type="Material 3",minSdk=26,comparison="ListItem",category=category)
     put(home,s,prefix+"tokens.json",tokens)
-    put(home,s,prefix+"mapping.json",dict(framework=expected,components=mapping,screens=[
+    put(home,s,prefix+"mapping.json",dict(framework=expected,components=mapping,applications=applied,screens=[
         {k:n[k] for k in ("id","refs","rationale","layout")} for n in flow["screens"]]))
     source=prefix+("Lab.swift" if target=="swiftui" else "MainActivity.kt")
     previous=f"v{v-1}-"+source[len(prefix):]
     changed=s["artifacts"][source]["sha256"]!=s["artifacts"].get(previous,{}).get("sha256")
     s["designRevision"]=s.get("designRevision",v-1)+int(changed)
-    s.update(version=v,framework=expected,phase="render",status="pending",blockers=[])
+    s.update(version=v,framework=expected,engine="structured",phase="render",status="pending",blockers=[])
+
+
+def creative(home,s,data,direction=None,calibrate=None):
+    """Agent-written SwiftUI or Compose in the fixed lab. Reuses render, capture, critique and Studio unchanged."""
+    from . import sandbox
+    require(s["phase"]=="prototype","select a concept before generating")
+    require(isinstance(data,dict) and {"files","journey","controls"}<=data.keys()<={"files","journey","controls","notes","images","applications","consistency"},
+            "creative payload is {files, journey, controls}")
+    targets={"swiftui":"SwiftUI","compose":"Jetpack Compose"}
+    target=s["options"]["framework"] or next((k for k,v in targets.items() if s["targets"]==[v]),None)
+    require(target in targets and (targets[target] in s["targets"] or s["classification"]=="greenfield"),
+            "select a compatible SwiftUI or Compose target")
+    platform=targets[target]
+    android=target=="compose"
+    filename="MainActivity.kt" if android else "Lab.swift"
+    if android:
+        from . import compose
+        require("images" not in data,"embedded PNG helpers are SwiftUI only")
+        src=compose.check(data["files"])
+    else:
+        src=sandbox.check(data["files"])
+        if "images" in data:
+            src="import UIKit\nimport Foundation\n"+src+"\n"+sandbox.artwork(data["images"])
+    strict = bool(direction and (s.get("exploration") or {}).get("reviewPolicy"))
+    screens,unverified=sandbox.journey(data["journey"],single=strict or bool(calibrate))
+    if android:
+        compose.validate_steps(data["journey"])
+    if calibrate:
+        require(not direction and not s.get("exploration") and not s.get("chosenDirection") and len(screens)==1,
+                "calibration uses one screen before exploration")
+        require(calibrate in {r["id"] for r in get(home,s,"references.json")},"unknown calibration reference")
+    if direction:
+        from . import explore
+        expected = explore.target(home,s,direction)
+        require(set(screens)==expected if strict else set(screens)<=expected,
+                "capture the declared direction screens: "+", ".join(sorted(expected)))
+    elif (s.get("exploration") or {}).get("reviewPolicy"):
+        require(set(s["exploration"]["screens"]) <= set(screens),"full prototype misses reviewed task screens")
+    control_source=compose.control_source(src) if android else src
+    controls=sandbox.controls(data["controls"],control_source,{r["id"] for r in get(home,s,"references.json")})
+    flow=next(c for c in get(home,s,"concepts.json") if c["id"]==s["selected"])
+    applied=research.applications(home,s,data.get("applications",[]),screens,{c["id"] for c in controls})
+    if calibrate and applied:
+        rules=get(home,s,"design-dna.json")["principles"]
+        require(any(calibrate in p["refs"] and p["id"] in {a["principle"] for a in applied} for p in rules),
+                "calibration must cite a principle grounded in its reference")
+    known={n["id"] for n in flow["screens"]}
+    v=s.get("version",0)+1
+    prefix=f"v{v}-"
+    old=get(home,s,f"v{v-1}-tokens.json") if v>1 and f"v{v-1}-tokens.json" in s["artifacts"] else DEFAULT
+    from . import consistency
+    if direction or calibrate:
+        require("consistency" not in data, "apply consistency only to the full prototype")
+    else:
+        consistency.record(home,s,prefix,data.get("consistency"),screens,controls)
+    put(home,s,prefix+filename,src)
+    if android:
+        lab=folder(home,"workspaces",s["runId"],uid())
+        scaffold_android(lab,src)
+        s["androidLab"]=str(lab.relative_to(home))
+    else:
+        put(home,s,prefix+"FlowTests.swift",sandbox.swift_test(data["journey"]))
+    put(home,s,prefix+"test-path.json",dict(path=list(range(len(screens)-1)),screens=screens,journey="creative"))
+    put(home,s,prefix+"journey.json",dict(steps=data["journey"],unverified=unverified))
+    put(home,s,prefix+"controls.json",controls)
+    put(home,s,prefix+"tokens.json",old)
+    put(home,s,prefix+"system.json",dict(platform=platform,engine="creative",**({"minSdk":26} if android else {"minOS":"18.0"}),
+                                          controls=[c["id"] for c in controls]))
+    put(home,s,prefix+"mapping.json",dict(framework=platform,engine="creative",applications=applied,
+        components={c["id"]:c["implementation"] for c in controls},
+        screens=[{k:n[k] for k in ("id","refs","rationale","layout")} for n in flow["screens"]]))
+    put(home,s,prefix+"creative.json",dict(engine="creative",policy=sandbox.VERSION,notes=str(data.get("notes",""))[:4000],
+        files={k:hashlib.sha256(x.encode()).hexdigest() for k,x in data["files"].items()},
+        offGraph=sorted(set(screens)-known),unverified=unverified,direction=direction))
+    changed=s["artifacts"][prefix+filename]["sha256"]!=s["artifacts"].get(f"v{v-1}-"+filename,{}).get("sha256")
+    s["designRevision"]=s.get("designRevision",v-1)+int(changed)
+    s.update(version=v,framework=platform,engine="creative",phase="render",status="pending",blockers=[])
+    if calibrate:
+        s["calibrating"]=calibrate
+        put(home,s,prefix+"calibration.json",dict(ref=calibrate,screen=screens[0]))
+    if direction:
+        s["drafting"]=direction
 
 
 def variant(home,s):
@@ -106,7 +195,8 @@ def variant(home,s):
     fileset=("Lab.swift","FlowTests.swift") if s["framework"]=="SwiftUI" else ("MainActivity.kt",)
     require(capture["flow"]=="passed" and capture["source"]==s["artifacts"][before+fileset[0]]["sha256"],
             "unverified source")
-    for suffix in (*fileset,"tokens.json","mapping.json","system.json","test-path.json"):
+    extra=[x for x in ("journey.json","controls.json","creative.json","consistency.json") if before+x in s["artifacts"]]
+    for suffix in (*fileset,"tokens.json","mapping.json","system.json","test-path.json",*extra):
         put(home,s,f"v{v+1}-"+suffix,get(home,s,before+suffix))
     s.update(version=v+1,phase="render",status="pending",blockers=[])
     s.pop("score",None)
@@ -160,9 +250,7 @@ def render(home,s,args):
         for locale in ("vi","en"):
             localized=lab/"Resources"/(locale+".lproj")
             localized.mkdir(parents=True)
-            strings = {"Done":"Xong","Close":"Đóng","Hide chart":"Ẩn biểu đồ","Show chart":"Hiện biểu đồ",
-                       "No saved walks yet":"Chưa có tuyến đã lưu","Remove from saved":"Bỏ lưu"} if locale=="vi" else {}
-            (localized/"Localizable.strings").write_text("".join(f'"{k}" = "{v}";\n' for k,v in strings.items()))
+            (localized/"Localizable.strings").write_text("/* System navigation language */\n")
         (lab/"project.yml").write_text(LAB.joinpath("project.yml").read_text())
         call("xcodegen","generate")
         devices=json.loads(sim("list","devices","available","--json"))["devices"]

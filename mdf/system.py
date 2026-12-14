@@ -2,7 +2,7 @@
 import re
 from .design import fields,require
 
-DEFAULT=dict(light="#195F55",dark="#86E4C5",space=22,row=14,symbol="circle",reset="Start over",
+DEFAULT=dict(light="#195F55",dark="#86E4C5",space=22,row=14,symbol="circle",reset="Chọn lại",
              brand="",typeface="default",radius=16,components={},
              surface=["#FFFFFF","#131516"],ink=["#192324","#F4F8F7"],secondary=["#485958","#BDD0CC"],
              negative=["#AA3846","#FF9D9A"])

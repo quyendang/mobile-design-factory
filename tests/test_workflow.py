@@ -27,7 +27,7 @@ class Orchestration(TestCase):
         a=self.run_cli("concepts",data=fixtures.FLOWS)
         self.assertEqual(a["workflow"]["next"],"select")
         self.run_cli("select","--concept","time","--reason","test")
-        b=self.run_cli("prototype")
+        b=self.run_cli("prototype","--tokens",data=fixtures.ACCENT)
         patch_data=dict(screen="garden",action=0,label="Lưu vào bộ sưu tập")
         self.run_cli("edit",data={**patch_data,"action":-1},fail=True)
         c=self.run_cli("edit",data=patch_data)
@@ -62,7 +62,7 @@ class Orchestration(TestCase):
             return self.run_cli("approve",phase,"--run",s["runId"],"--revision",str(s["revision"]),"--reason","fixture",*extra)
         approve(a,"brief")
         fixtures.choose_provider(self)
-        self.run_cli("references",data=fixtures.EVIDENCE)
+        approve(self.run_cli("references",data=fixtures.EVIDENCE),"board")
         b=self.run_cli("concepts",data=fixtures.FLOWS)
         approve(b,"selection","--concept","time")
         c=self.run_cli("direction",data=dict(hierarchy="minutes",typography="body",palette="green",imagery="none",motion="system"))
@@ -90,3 +90,42 @@ class Orchestration(TestCase):
         self.assertEqual(state["phase"],"selection")
         self.assertNotIn("selected",state)
         self.assertEqual(state["approvals"],[])
+
+
+class Modes(TestCase):
+    setUp=fixtures.Pipeline.setUp
+    run_cli=fixtures.Pipeline.run_cli
+
+    def test_defaults_come_from_mode(self):
+        for name,count,refs,rounds in (("guided",3,40,3),("auto",3,40,3),("quick",1,5,1)):
+            s=self.run_cli("design","--new","--mode",name,"--brief","x")
+            m=s["workflow"]["mode"]
+            self.assertEqual((s["options"]["mode"],s["options"]["count"],m["name"],m["workflow"]),(name,count,name,"design"))
+            self.assertEqual((s["workflow"]["remaining"]["references"],s["workflow"]["remaining"]["refinements"]),(refs,rounds))
+            self.assertEqual(m["checkpoints"],workflow.MODES[name]["checkpoints"])
+        s=self.run_cli("feature","--new","--mode","quick","--count","2","--rounds","2")
+        self.assertEqual((s["options"]["count"],s["workflow"]["remaining"]["refinements"]),(2,2))
+        self.assertEqual(s["workflow"]["mode"]["overrides"],{"count":2,"rounds":2})
+
+    def test_mode_persists_and_switch_is_reported(self):
+        a=self.run_cli("rebrand","--mode","auto","--brief","native")
+        b=self.run_cli("rebrand","--mode","auto")
+        self.assertEqual(b["runId"],a["runId"])
+        self.assertNotIn("modeChanged",b)
+        self.assertEqual(self.run_cli("resume")["options"]["mode"],"auto")
+        c=self.run_cli("rebrand","--mode","quick")
+        self.assertNotEqual(c["runId"],a["runId"])
+        self.assertEqual(c["modeChanged"],dict(previous="auto",current="quick",newRun=True))
+        self.assertEqual(c["options"]["count"],1)
+
+    def test_auto_skips_design_checkpoints(self):
+        self.run_cli("design","--mode","auto")
+        fixtures.choose_provider(self)
+        s=self.run_cli("references",data=fixtures.EVIDENCE)
+        self.assertEqual((s["phase"],s["status"]),("concepts","pending"))
+        s=self.run_cli("concepts",data=fixtures.FLOWS)
+        self.assertEqual(s["workflow"]["next"],"select")
+        s=self.run_cli("select","--concept","time","--reason","auto")
+        self.assertNotIn("directionApproved",s)
+        self.assertEqual(s["workflow"]["next"],"directions")
+        self.run_cli("prototype","--tokens",data=fixtures.ACCENT)
