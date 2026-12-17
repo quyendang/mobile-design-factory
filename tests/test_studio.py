@@ -54,6 +54,9 @@ class Decisions(TestCase):
         state=self.post(action="approve",version=15)
         self.assertEqual(state["phase"],"approved")
         self.assertEqual(state["approvals"][-1]["version"],15)
+        from mdf import handoff
+        self.assertIn(handoff.START,(Path(self.root)/"AGENTS.md").read_text())
+        self.assertIn("implementation-spec.md",state["artifacts"])
         self.assertEqual(self.post(kind="revision",revision=state["revision"])["phase"],"refine")
 
     def test_reject_blocked(self):

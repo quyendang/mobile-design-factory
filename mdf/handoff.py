@@ -1,5 +1,6 @@
 """Implementation package for an approved design: what production code must reproduce."""
 import json
+from pathlib import Path
 from .storage import get, put
 
 SPEC = "implementation-spec.md"
@@ -67,3 +68,51 @@ def build(home, s):
                                       spec=files[SPEC], source=files.get(source), screenshots=[files[k] for k in shots],
                                       files=files))
     return files[SPEC]
+
+
+START, END = "<!-- mdf:handoff start -->", "<!-- mdf:handoff end -->"
+RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+
+
+def rules(s, spec):
+    a = s["approvals"][-1]
+    return f"""{START}
+## Approved MDF design
+
+An MDF design for this project was approved (run {s['runId']}, revision {a.get('revision')}, concept {s.get('selected')}).
+Whenever you implement or change the screens it covers, follow `{spec}`:
+1. Read the spec in full, then the lab source and every approved screenshot it lists. Re-read them after context compaction.
+2. Keep layout, hierarchy, spacing, typography, colors, controls and copy. Adapt only data, navigation and architecture.
+3. Before coding, show a table mapping each lab control to a project component, with the reason for any deviation.
+4. After coding, capture the real screens in the same theme, font and locale, compare them side by side with the approved screenshots, fix differences and report the remaining ones.
+
+Written by MDF. A later approval replaces this block.
+{END}
+"""
+
+
+def write_rules(root, s, spec):
+    """Update existing CLAUDE.md / AGENTS.md, or create both. Only the MDF block is touched."""
+    # ponytail: one block per project, the latest approval wins; key blocks by run if parallel features need it.
+    spec = spec.replace(str(Path.home()), "~", 1)
+    targets = [root / n for n in RULE_FILES if (root / n).is_file()] or [root / n for n in RULE_FILES]
+    written = []
+    for path in targets:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            continue
+        text = path.read_text() if path.exists() else ""
+        block = rules(s, spec)
+        if START in text and END in text:
+            head, rest = text.split(START, 1)
+            text = head + block + rest.split(END, 1)[1].lstrip("\n")
+        else:
+            text = text + ("\n" if text and not text.endswith("\n") else "") + ("\n" if text else "") + block
+        path.write_text(text)
+        written.append(str(path))
+    return written
+
+
+def approved(home, s, root):
+    spec = build(home, s)
+    s["handoff"] = True
+    return dict(implementationSpec=spec, projectRules=write_rules(root, s, spec))

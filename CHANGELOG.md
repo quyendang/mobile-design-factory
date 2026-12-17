@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.0-dev.19 · Development preview
+
+- Final review approval, from the CLI or Studio, now writes the implementation spec and a marked rule block pointing to it into the project's CLAUDE.md and AGENTS.md. Existing files are updated; when neither exists, both are created. A later approval replaces the block, and nothing else in those files changes.
+- `mdf finish --handoff` also works on a run that is already finished.
+
 ## 1.1.0-dev.18 · Development preview
 
 - `mdf finish --handoff` now writes `implementation-spec.md`: the selected concept, visual direction, product identity, consistency rules, tokens, controls, journey and absolute paths to the approved lab source and screenshots, with implementation rules and a side-by-side screenshot check. `handoff.json` keeps its existing fields and adds `spec`, `source`, `screenshots` and `files`.

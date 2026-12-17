@@ -49,6 +49,8 @@ def decide(home,db,root,req):
         quality(Namespace(cmd="approve",phase="review"),home,s)
         s["approvals"].append(dict(phase="review",at=stamp(),revision=s["revision"],version=s["version"],
             reason=req["note"],concept=s["selected"],checkpoint=checkpoint))
+        from .handoff import approved
+        approved(home,s,root)
     else:
         require(action=="feedback","unknown operation")
         key=req["image"]

@@ -311,7 +311,8 @@ def execute(a,db,home,root):
     else:
         if command not in ("feedback","approve","finish"):
             workflow.check(s)
-        if s.get("fingerprint")!=discovery.scan(root,db,pid)[3]:
+        # A finished run only re-exports its stored artifacts, so later code changes do not block it.
+        if not (command=="finish" and s["phase"]=="done") and s.get("fingerprint")!=discovery.scan(root,db,pid)[3]:
             raise ValueError("inputs changed, resume to analyze again")
         if command in ("prototype","directions","direction","variant"):
             design.require(not identity.pending(s),"submit identity before visual design")
@@ -372,6 +373,10 @@ def execute(a,db,home,root):
         elif command=="approve" and a.phase=="direction":
             design.require(not s.get("exploration"),"choose one explored direction with --direction ID")
             s.update(phase="prototype",status="pending",directionApproved=True)
+        elif command=="finish" and s["phase"]=="done":
+            design.require(a.handoff and not a.remember,"run already finished, only --handoff can be added")
+            from . import handoff
+            extra.update(handoff.approved(home,s,root))
         elif command=="finish":
             design.require(s["phase"]=="approved","approval required")
             if a.remember:
@@ -381,8 +386,7 @@ def execute(a,db,home,root):
                 s["memoryDecision"]="skip"
             if a.handoff:
                 from . import handoff
-                extra["implementationSpec"]=handoff.build(home,s)
-                s["handoff"]=True
+                extra.update(handoff.approved(home,s,root))
             s.update(phase="done",status="completed")
         elif command=="variant":
             native.variant(home,s)
@@ -405,6 +409,9 @@ def execute(a,db,home,root):
                 native.prototype(home,s,updates,a.test_path)
         elif command in ("critique","audit","feedback","revise") or (command=="approve" and a.phase=="review"):
             quality.quality(a,home,s)
+            if command=="approve":
+                from . import handoff
+                extra.update(handoff.approved(home,s,root))
             if taste.enabled(db,pid) and (command=="feedback" or command=="approve"):
                 extra["memorySuggestion"]=dict(scope="project",image=f'v{s["version"]}-screen.png',
                     verdict="approved" if command=="approve" else "rejected" if a.kind=="reject" else None,

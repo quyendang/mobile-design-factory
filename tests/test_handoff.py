@@ -31,3 +31,34 @@ class Handoff(TestCase):
             self.assertNotIn('"other"', spec)
             self.assertNotIn('"path"', spec)
             self.assertNotIn("v1-Lab.swift", json.dumps(meta))
+
+
+class ProjectRules(TestCase):
+    def state(self):
+        s = storage.new("p1", {"mode": "guided"})
+        s.update(selected="time", approvals=[dict(phase="review", revision=4)])
+        return s
+
+    def test_creates_both_files_when_none_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            written = handoff.write_rules(root, self.state(), str(Path.home() / "x/spec.md"))
+            self.assertEqual([Path(p).name for p in written], ["CLAUDE.md", "AGENTS.md"])
+            text = (root / "AGENTS.md").read_text()
+            self.assertIn("`~/x/spec.md`", text)
+            self.assertIn("revision 4", text)
+
+    def test_updates_only_existing_file_and_replaces_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "CLAUDE.md").write_text("# Project\n\nKeep this.\n")
+            s = self.state()
+            handoff.write_rules(root, s, "/a/spec.md")
+            s["approvals"].append(dict(phase="review", revision=7))
+            handoff.write_rules(root, s, "/b/spec.md")
+            text = (root / "CLAUDE.md").read_text()
+            self.assertFalse((root / "AGENTS.md").exists())
+            self.assertTrue(text.startswith("# Project\n\nKeep this.\n"))
+            self.assertEqual(text.count(handoff.START), 1)
+            self.assertIn("/b/spec.md", text)
+            self.assertNotIn("/a/spec.md", text)
