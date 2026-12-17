@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.0-dev.21 · Development preview
+
+- `mdf constraints` records what the brief allows: light and/or dark appearance, colors ruled out and other hard requirements. Directions with a palette close to a ruled-out color are rejected, and renders and the test matrix use only the allowed appearances.
+- `mdf prefer` records your choices between pairs of real reference screens (at least four pairs), or a skip you chose. Each direction explains in `basis.preference` how it follows them. The critic never sees this data.
+- With several rendered directions you always choose, in auto mode too. The critic only recommends. `direction.json` keeps its recommendation and `mdf calibration` reports how often it matched your choice. The skill can ask a second critic from a different model family when the host has one.
+- These rules apply to new runs only. Existing runs keep their workflow.
+
 ## 1.1.0-dev.20 · Development preview
 
 - After final approval the skill reports the spec and project rule files, then asks whether to implement the design in the project now. It writes production code only after you agree. The CLI is unchanged.

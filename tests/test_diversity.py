@@ -111,7 +111,9 @@ class Review(unittest.TestCase):
             self.assertEqual(outcome["finalReview"]["recommendation"],"second")
             self.run_cli("compare",data=last,fail=True)
             self.run_cli("direction","--choose","first","--reason","wrong",fail=True)
-        self.run_cli("direction","--choose","second" if duel else "first","--reason","clear navigation")
+        s=self.run_cli("status")
+        self.run_cli("approve","direction","--run",s["runId"],"--revision",str(s["revision"]),
+                     "--direction","second" if duel else "first","--reason","clear navigation")
 
     def test_identity_isolation(self):
         routes=[dict(id=k,signature=k,cues={}) for k in ("a","b")]

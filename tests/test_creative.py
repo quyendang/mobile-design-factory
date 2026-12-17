@@ -147,7 +147,8 @@ def direction(id, composition, typography, density, components="system list", im
               accent="#2B3A55"):
     return dict(id=id, name=id, thesis="fixture thesis", screens=["start", "garden"], refs=["browse"],
                 palette={"accent": accent}, basis=dict(domain="short city walks", audience="office workers at lunch",
-                context="one hand, outdoors", personality="calm, practical", color="ink of a paper trail map"),
+                context="one hand, outdoors", personality="calm, practical", color="ink of a paper trail map",
+                preference="no recorded preference, the user skipped the pairs"),
                 axes=dict(composition=composition, typography=typography, density=density,
                           components=components, imagery=imagery, color=color))
 
@@ -247,13 +248,18 @@ class Exploration(TestCase):
         next(iter(stale["frames"].values()))["sha256"]="wrong"
         self.run_cli("compare",data=stale,fail=True)
         s=self.run_cli("compare",data=report)
-        self.assertEqual(s["workflow"]["next"], "direction --choose")
-        self.run_cli("direction", "--choose", "ghost", "--reason", "x", fail=True)
-        s = self.run_cli("direction", "--choose", "map", "--reason", "map carries the product")
+        # With several directions the user decides, even in auto mode; the critic only recommends.
+        self.assertEqual((s["workflow"]["next"], s["status"]), ("approve direction", "awaiting_approval"))
+        self.run_cli("direction", "--choose", "map", "--reason", "critic pick", fail=True)
+        approve = ("approve", "direction", "--run", s["runId"], "--revision", str(s["revision"]))
+        self.run_cli(*approve, "--direction", "ghost", "--reason", "x", fail=True)
+        s = self.run_cli(*approve, "--direction", "map", "--reason", "map carries the product")
         self.assertEqual((s["phase"], s["chosenDirection"]["version"]), ("prototype", 3))
         self.assertEqual(s["workflow"]["next"], "prototype")
         chosen = json.loads((self.home / s["artifacts"]["direction.json"]["path"]).read_text())
         self.assertEqual(chosen["axes"]["composition"], "full-bleed map with bottom sheet")
+        self.assertEqual(chosen["criticRecommendation"], "map")
+        self.assertEqual(self.run_cli("calibration"), dict(decisions=1, agreed=1, rate=1.0))
         # A second project choosing the same accent and structure is told so.
         self.project = ROOT / "examples/Tasks"
         self.start()

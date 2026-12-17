@@ -3,6 +3,7 @@ rendered natively before the full prototype. Each direction is one creative vers
 from .design import fields, identifier, require
 from .storage import get, put, stamp
 from . import surfaces, diversity, selection
+from .intent import user_decides
 import colorsys
 import json
 import re
@@ -103,6 +104,8 @@ def remember(db, s, d):
 def submit(home, s, data, expected, db=None):
     require(s["phase"] == "prototype" and "chosenDirection" not in s and not (s.get("exploration") or {}).get("rendered"),
             "explore directions after selecting a concept and before the full prototype")
+    from . import intent
+    intent.gate_visual(s)
     items = data.get("directions") if isinstance(data, dict) else None
     require(isinstance(items, list) and len(items) == expected, f"submit {expected} directions for this mode")
     flow = next(c for c in get(home, s, "concepts.json") if c["id"] == s["selected"])
@@ -128,6 +131,9 @@ def submit(home, s, data, expected, db=None):
                 d["id"] + ": palette is role -> #RRGGBB with an accent")
         if individual:
             diversity.validate_plan(d)
+        if intent.active(s):
+            fields(d["basis"], "preference")
+            intent.check_palette(s, pal, d["id"])
         screens = d.get("screens")
         require(isinstance(screens, list) and all(isinstance(x, str) for x in screens)
                 and len(screens) >= minimum and len(set(screens)) == len(screens)
@@ -179,7 +185,7 @@ def after_render(s, home):
     ex["rendered"][direction] = s["version"]
     done = not ex["pending"]
     s.update(phase="direction" if done else "prototype",
-             status="awaiting_approval" if done and not ex.get("reviewPolicy") and s["options"]["mode"] == "guided" else "pending", blockers=[])
+             status="awaiting_approval" if done and not ex.get("reviewPolicy") and user_decides(s) else "pending", blockers=[])
 
 
 def choose(home, s, direction, reason, method, db=None):
@@ -194,15 +200,18 @@ def choose(home, s, direction, reason, method, db=None):
             if s["options"].get("finalist_review"):
                 final=get(home,s,selection.FINAL)
                 validate_review(home,s,final,final=True)
-                if s["options"]["mode"]!="guided":
+                if not user_decides(s):
                     require(direction==final["recommendation"],"choose the locked final recommendation")
-            elif s["options"]["mode"]!="guided":
+            elif not user_decides(s):
                 require(direction in decision["finalists"],"choose a retained finalist or request a new comparison")
     d = next(x for x in get(home, s, "directions.json")["directions"] if x["id"] == direction)
     if db is not None:
         remember(db, s, d)
+    from .intent import record_choice
+    critic = record_choice(db, home, s, direction) if method == "approve" else None
     put(home, s, "direction.json", dict(**{k: d[k] for k in ("id", "name", "thesis", "axes", "screens", "basis", "palette")},
                                         version=ex["rendered"][direction], reason=reason, method=method,
+                                        **({"criticRecommendation": critic} if critic else {}),
                                         revision=s["revision"]))
     s["chosenDirection"] = dict(id=direction, version=ex["rendered"][direction], method=method)
     s.update(phase="prototype", status="pending", blockers=[], directionApproved=True)
@@ -335,5 +344,5 @@ def review(home, s, report):
         if duel:
             return
     s["exploration"]["reviewed"] = True
-    if s["options"]["mode"] == "guided":
+    if user_decides(s):
         s["status"] = "awaiting_approval"

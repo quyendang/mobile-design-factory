@@ -38,6 +38,8 @@ def render_unlocked(a,db,home,root):
                 raise ValueError("need pending render phase")
             if discovery.scan(root,db,pid)[3]!=state["fingerprint"]:
                 raise ValueError("inputs changed, resume to analyze again")
+            from .intent import check_theme
+            check_theme(state,getattr(a,"theme","light"))
             expected=(state["runId"],state["revision"])
             if getattr(a,"expected",expected)!=expected:
                 raise ValueError("stale render request")

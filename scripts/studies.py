@@ -23,6 +23,7 @@ def build(home):
         state=run("research")
         run("mobbin","skip","--confirmed","--run",state["runId"],"--revision",str(state["revision"]))
         run("references",data=(path/"evidence.json").read_bytes())
+        run("constraints",data=b'{"appearance":["light","dark"]}')
         s=run("concepts",data=(path/"concepts.json").read_bytes())
         def read(key):
             return json.loads((home/s["artifacts"][key+".json"]["path"]).read_text())

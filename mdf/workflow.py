@@ -51,6 +51,8 @@ def mode(s):
     d=MODES[o["mode"]]
     if o.get("directions"):
         d=dict(d,directions=o["directions"])
+    from .intent import matrix
+    d=dict(d,matrix=matrix(s,d["matrix"]))
     return dict(name=o["mode"],workflow=o.get("intent","design"),**d,
                 overrides={k:o[k] for k in ("budget","count","rounds","seconds") if o.get(k) is not None})
 
@@ -104,6 +106,14 @@ def describe(s):
         action="compare"
     if identity.pending(s):
         action="identity"
+    from . import intent
+    if intent.active(s) and status not in ("paused","cancelled","failed"):
+        if phase=="concepts" and intent.CONSTRAINTS not in s["artifacts"]:
+            action="constraints"
+        elif action in ("identity","directions") and intent.PAIRS not in s["artifacts"]:
+            action="prefer"
+        if action=="direction --choose" and intent.user_decides(s):
+            action="approve direction"
     if status in ("paused","cancelled","failed"):
         action={"paused":"resume","cancelled":"design --new","failed":"retry"}[status]
     budget=limits(s)

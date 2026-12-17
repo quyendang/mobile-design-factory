@@ -32,6 +32,8 @@ def context(home, s, count):
 
 def submit(home, s, data, count, hypotheses):
     require(pending(s), "identity requires a newly selected concept with --identity")
+    from .intent import gate_visual
+    gate_visual(s)
     flow = next(c for c in get(home, s, "concepts.json") if c["id"] == s["selected"])
     known, required, minimum = task_screens(flow)
     fields(data, "audience moment need promise avoid")

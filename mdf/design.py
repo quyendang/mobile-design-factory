@@ -247,6 +247,8 @@ def handle(a,home,s):
         evidence(home,s,payload())
     elif a.cmd=="concepts":
         require(s["phase"]=="concepts","research gate incomplete")
+        from .intent import gate_constraints
+        gate_constraints(s)
         concepts(home,s,payload())
     elif a.cmd=="combine":
         require(s["phase"]=="selection","review concepts before combining")

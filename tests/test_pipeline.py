@@ -32,6 +32,12 @@ class Pipeline(unittest.TestCase):
         self.project=ROOT/"examples/Trails"
 
     def run_cli(self,*args,data=None,fail=False):
+        if args and args[0]=="concepts" and not fail:
+            # Runs from this version record brief constraints and preferences first. Legacy scenarios
+            # record neutral ones so they keep testing what they were written for.
+            for cmd,payload in (("constraints",{"appearance":["light","dark"]}),("prefer",{"skipped":"test fixture"})):
+                subprocess.run([str(ROOT/"dist/mdf"),cmd],cwd=self.project,input=json.dumps(payload),text=True,
+                               capture_output=True,env=dict(os.environ,MDF_HOME=str(self.home)))
         p=subprocess.run([str(ROOT/"dist/mdf"),*args],cwd=self.project,input=json.dumps(data),text=True,
                          capture_output=True,env=dict(os.environ,MDF_HOME=str(self.home)))
         self.assertEqual(p.returncode,2 if fail else 0,p.stdout+p.stderr)

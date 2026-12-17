@@ -56,8 +56,9 @@ def parser():
     q=command("finish")
     q.add_argument("--remember")
     q.add_argument("--handoff",action="store_true")
-    for name in ("research","references","concepts","combine"):
+    for name in ("research","references","concepts","combine","constraints","prefer"):
         command(name)
+    command("calibration")
     q=command("mobbin")
     q.add_argument("operation",choices=["check","skip"],help="Check via the active MCP host, or explicitly skip this research")
     q.add_argument("--result",choices=mobbin.RESULTS,help="Observed MCP result from the active host")
@@ -198,6 +199,7 @@ def execute(a,db,home,root):
         if not s or a.new or opts!=s["options"]:
             s=new(pid,opts)
             s["directionPolicy"]=1
+            s["tastePolicy"]=1
         if command=="init" and s["revision"]:
             return s,{}
         if command!="init":
@@ -357,8 +359,8 @@ def execute(a,db,home,root):
             explore.submit(home,s,design.payload(),s["options"].get("directions") or workflow.MODES[s["options"]["mode"]]["directions"],db)
             extra["neutrality"]=get(home,s,"directions.json")["neutrality"]
         elif command=="direction" and a.choose:
-            from . import explore
-            design.require(s["options"]["mode"]!="guided","guided needs approve direction --direction ID")
+            from . import explore, intent
+            design.require(not intent.user_decides(s),"the user chooses the direction: approve direction --direction ID after they decide")
             explore.choose(home,s,a.choose,a.reason or "",method="select",db=db)
         elif command=="direction":
             design.require(s["phase"]=="prototype" and not s.get("exploration"),"select concept first or finish exploration")
@@ -373,6 +375,12 @@ def execute(a,db,home,root):
         elif command=="approve" and a.phase=="direction":
             design.require(not s.get("exploration"),"choose one explored direction with --direction ID")
             s.update(phase="prototype",status="pending",directionApproved=True)
+        elif command=="constraints":
+            from . import intent
+            intent.constraints(home,s,design.payload())
+        elif command=="prefer":
+            from . import intent
+            intent.prefer(home,s,design.payload())
         elif command=="finish" and s["phase"]=="done":
             design.require(a.handoff and not a.remember,"run already finished, only --handoff can be added")
             from . import handoff
@@ -437,6 +445,9 @@ def run(a):
         return restore(a.archive,home)
     db=connect(home)
     try:
+        if a.cmd=="calibration":
+            from .intent import calibration
+            return calibration(db)
         if a.cmd=="refine":
             state=quality.refine(a,db,home,root)
             return {**state,"home":str(home),"workflow":workflow.describe(state)}
