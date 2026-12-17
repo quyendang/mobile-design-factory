@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.0-dev.20 · Development preview
+
+- After final approval the skill reports the spec and project rule files, then asks whether to implement the design in the project now. It writes production code only after you agree. The CLI is unchanged.
+
 ## 1.1.0-dev.19 · Development preview
 
 - Final review approval, from the CLI or Studio, now writes the implementation spec and a marked rule block pointing to it into the project's CLAUDE.md and AGENTS.md. Existing files are updated; when neither exists, both are created. A later approval replaces the block, and nothing else in those files changes.
