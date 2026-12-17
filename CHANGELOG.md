@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.0-dev.23 · Development preview
+
+- Each reference records `domain`: `direct` (the same kind of product), `adjacent` (another kind solving the same interaction) or `outside` (an unrelated field whose objects, rituals or materials suit the product, such as tickets, menus, field notes or games).
+- Outside quick mode, at least 30% of references come from adjacent or outside domains, at least one is outside, and at least one DNA mapping cites an outside reference. Quick mode only needs the labels.
+- `research-plan.json` suggests two or three distant fields to search, and `coverage.json` counts references by domain. "Chia hóa đơn" and "chia bill" briefs are recognised as expense splitting.
+- These rules apply to new runs only.
+
 ## 1.1.0-dev.22 · Development preview
 
 - `mdf prefer` accepts `choice` as `a`, `b` or `none`, as the skill describes, and still accepts a reference ID. The choice is stored as the reference ID.

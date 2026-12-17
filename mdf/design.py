@@ -83,7 +83,7 @@ def evidence(home,s,data):
                 previews[r["preview"]]=raw
         elif r["provider"]=="mobbin":
             # Host observes a screen. Never fetch or persist signed asset URLs.
-            allowed={"id","app","platform","screen","pattern","provider","source","location","observed",
+            allowed={"id","app","platform","screen","pattern","provider","source","location","observed","domain",
                      "reason","restrictions","kind","viewed","relevance","captured","ageReason","observedOn","confidence","os"}
             annotations={"regions","components","typography","geometry"}
             require(r.keys()<=allowed|annotations and all(type(v) in (str,int,float,bool,type(None)) for k,v in r.items() if k not in annotations),
@@ -113,6 +113,8 @@ def evidence(home,s,data):
     dna=data["dna"]
     fields(dna,"adopt avoid rationale platform unknown")
     sources.index(home,s,refs,dna)
+    from .intent import domains
+    domains(s,refs,dna.get("mapping") or [])
     for name,raw in previews.items():
         put(home,s,name,raw)
     put(home,s,"references.json",refs)

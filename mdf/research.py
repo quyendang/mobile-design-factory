@@ -2,7 +2,7 @@
 from .storage import get,put,stamp
 
 DOMAINS=[
-    ({"chia chi phí","chia tiền","chia các khoản chi","split expenses","expense splitting","split bills"},"group expenses","multi-currency split and settlement","currency converter amount entry"),
+    ({"chia chi phí","chia tiền","chia các khoản chi","chia hóa đơn","chia bill","split expenses","expense splitting","split bills","split the bill"},"group expenses","multi-currency split and settlement","currency converter amount entry"),
     ({"chăm cây","chăm sóc cây","trồng cây","plant care","houseplant"},"plant care","due tasks and watering details","habit reminders and snooze"),
     ({"scoreinput","scorekeeper","scorecard","nhập điểm","ghi điểm","cộng điểm"},"multiplayer scorekeeper","round score entry and ranking","split expense amount entry"),
     ({"workout","fitness","buổi tập","bài tập","cardio"},"workout","exercise selection and session setup","timer presets and quick start"),
@@ -24,7 +24,9 @@ def strategy(home,s):
     return dict(audience=opts.get("audience") or "confirm with host",queries=[
         dict(domain="direct",query=f"{platform} {kind} {pattern} screenshots"),
         dict(domain="adjacent",query=f"{platform} {adjacent} interaction screenshots"),
-        dict(domain="platform",query=f"{platform} accessibility {pattern} design guidance")],
+        dict(domain="platform",query=f"{platform} accessibility {pattern} design guidance"),
+        dict(domain="outside",query="Choose two or three fields unrelated to "+kind+" whose objects, rituals or materials suit this product, "
+             "then search their screens. Record why each fits.")],
         vision=["layout","type hierarchy","color and contrast","spacing","action","uncertainty"],
         targetRange=[1,5] if opts["mode"]=="quick" else [20,40],
         privacy="Generic queries only. Do not upload source, local screenshots, or private brief.")
@@ -54,7 +56,8 @@ def index(home,s,refs,dna):
     put(home,s,"coverage.json",dict(products=apps,images=len(refs),principles=sorted(rules),mapped=sorted({m["ref"] for m in mappings}),
                                    limitations=warnings,verification="host-observed",
                                    mobbinDecision=s["mobbin"],
-                                   mobbin=sum(r["provider"]=="mobbin" for r in refs)))
+                                   mobbin=sum(r["provider"]=="mobbin" for r in refs),
+                                   domains={d:sum(r.get("domain")==d for r in refs) for d in ("direct","adjacent","outside")}))
 
 
 def rate(home,s,identifier,vote,note):

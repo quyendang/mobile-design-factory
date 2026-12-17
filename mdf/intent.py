@@ -9,6 +9,8 @@ CONSTRAINTS = "constraints.json"
 PAIRS = "preference-pairs.json"
 APPEARANCES = ("light", "dark")
 MIN_PAIRS = 4
+DOMAINS = ("direct", "adjacent", "outside")
+MIN_OTHER = .3
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -139,3 +141,19 @@ def calibration(db):
     rows = db.execute("SELECT critic, user FROM calibration").fetchall()
     agree = sum(r[0] == r[1] for r in rows)
     return dict(decisions=len(rows), agreed=agree, rate=round(agree / len(rows), 3) if rows else None)
+
+
+def domains(s, refs, mappings):
+    """Runs from policy 2 tag each reference by domain. Outside Quick mode at least 30% come from other
+    domains, one from an unrelated field, and one DNA mapping cites it, so concepts are not only the category's look."""
+    if s.get("tastePolicy", 0) < 2:
+        return
+    for r in refs:
+        require(r.get("domain") in DOMAINS, "label each reference domain: direct, adjacent or outside")
+    if s["options"]["mode"] == "quick":
+        return
+    other = [r["id"] for r in refs if r["domain"] != "direct"]
+    outside = {r["id"] for r in refs if r["domain"] == "outside"}
+    require(len(other) >= MIN_OTHER * len(refs), "at least 30% of references must come from adjacent or outside domains")
+    require(outside, "include at least one reference from an unrelated field, with the reason it fits")
+    require(any(m["ref"] in outside for m in mappings), "map at least one DNA principle to an outside reference")

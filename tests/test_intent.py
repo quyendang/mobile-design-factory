@@ -51,6 +51,23 @@ class Intent(TestCase):
         intent.prefer(self.home, self.s, {"skipped": "user wants to move on"})
         self.assertTrue(storage.get(self.home, self.s, intent.PAIRS)["skipped"])
 
+    def test_reference_domains(self):
+        refs = [dict(id=k, domain="direct") for k in "abcdefg"]
+        intent.domains(self.s, [dict(id="a")], [])  # policy 1 runs keep the old rule
+        self.s["tastePolicy"] = 2
+        with self.assertRaises(ValueError):
+            intent.domains(self.s, [dict(id="a")], [])
+        refs[0]["domain"] = "outside"
+        for bad_refs, maps in ((refs, [dict(ref="a")]),  # 1 of 7 is under 30%
+                               ([dict(r, domain="adjacent") if r["id"] in "bc" else r for r in refs], [dict(ref="b")]),
+                               ([dict(r, domain="adjacent") if r["id"] in "abc" else r for r in refs], [dict(ref="a")])):
+            with self.assertRaises(ValueError):
+                intent.domains(self.s, bad_refs, maps)
+        good = [dict(r, domain="adjacent") if r["id"] in "bc" else r for r in refs]
+        intent.domains(self.s, good, [dict(ref="a")])
+        self.s["options"]["mode"] = "quick"
+        intent.domains(self.s, refs, [])
+
     def test_user_decides_and_legacy_runs(self):
         self.s["exploration"] = dict(rendered={"x": 1, "y": 2})
         self.assertTrue(intent.user_decides(self.s))

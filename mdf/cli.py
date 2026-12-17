@@ -199,7 +199,7 @@ def execute(a,db,home,root):
         if not s or a.new or opts!=s["options"]:
             s=new(pid,opts)
             s["directionPolicy"]=1
-            s["tastePolicy"]=1
+            s["tastePolicy"]=2
         if command=="init" and s["revision"]:
             return s,{}
         if command!="init":

@@ -11,6 +11,20 @@ SAMPLES=[("Trails","quickstart","Save a walk that fits in 30 minutes."),
          ("Tasks","tasks","Move the overdue weekly report to tomorrow.")]
 
 
+def tag_domains(data):
+    """Legacy fixtures predate reference domains: label the first mapped reference outside, enough others
+    adjacent for the 30% mix, the rest direct. Payloads that already carry domains are sent unchanged."""
+    refs=data.get("references")
+    if not isinstance(refs,list) or not refs or any("domain" in r for r in refs if isinstance(r,dict)):
+        return data
+    ids=[r.get("id") for r in refs]
+    first=next((m.get("ref") for m in (data.get("dna") or {}).get("mapping") or [] if isinstance(m,dict) and m.get("ref") in ids),ids[0])
+    need=-(-3*len(refs)//10)
+    other={first,*[i for i in ids if i!=first][:max(0,need-1)]}
+    return dict(data,references=[dict(r,domain="outside" if r.get("id")==first else "adjacent" if r.get("id") in other else "direct")
+                                 if isinstance(r,dict) else r for r in refs])
+
+
 def build(home):
     studies=[]
     for product,name,goal in SAMPLES:
@@ -22,7 +36,7 @@ def build(home):
         # The bundled study deliberately replays only offline sample inputs.
         state=run("research")
         run("mobbin","skip","--confirmed","--run",state["runId"],"--revision",str(state["revision"]))
-        run("references",data=(path/"evidence.json").read_bytes())
+        run("references",data=json.dumps(tag_domains(json.loads((path/"evidence.json").read_text()))).encode())
         run("constraints",data=b'{"appearance":["light","dark"]}')
         s=run("concepts",data=(path/"concepts.json").read_bytes())
         def read(key):
