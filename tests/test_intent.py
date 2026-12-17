@@ -11,7 +11,7 @@ class Intent(TestCase):
         self.home = Path(tmp.name).resolve()
         self.s = storage.new("p1", {"mode": "auto"})
         self.s["tastePolicy"] = 1
-        storage.put(self.home, self.s, "references.json", [{"id": k} for k in ("a", "b", "c", "d", "e")])
+        storage.put(self.home, self.s, "references.json", [{"id": k} for k in ("a", "b", "c", "d", "e", "monzo", "venmo")])
 
     def test_constraints_rule_out_colors_and_dark(self):
         with self.assertRaises(ValueError):
@@ -44,6 +44,10 @@ class Intent(TestCase):
         saved = storage.get(self.home, self.s, intent.PAIRS)
         self.assertEqual((saved["preferred"], saved["rejected"], saved["notes"]), (["a"], ["c", "d"], ["calmer"]))
         intent.gate_visual(self.s)
+        # The skill's a | b letters name the pair's side and are stored as the chosen reference ID.
+        intent.prefer(self.home, self.s, {"pairs": pairs[1:] + [dict(a="monzo", b="venmo", choice="b")]})
+        saved = storage.get(self.home, self.s, intent.PAIRS)
+        self.assertEqual((saved["pairs"][-1]["choice"], saved["preferred"]), ("venmo", ["a", "b", "venmo"]))
         intent.prefer(self.home, self.s, {"skipped": "user wants to move on"})
         self.assertTrue(storage.get(self.home, self.s, intent.PAIRS)["skipped"])
 

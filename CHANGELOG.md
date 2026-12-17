@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.0-dev.22 · Development preview
+
+- `mdf prefer` accepts `choice` as `a`, `b` or `none`, as the skill describes, and still accepts a reference ID. The choice is stored as the reference ID.
+
 ## 1.1.0-dev.21 · Development preview
 
 - `mdf constraints` records what the brief allows: light and/or dark appearance, colors ruled out and other hard requirements. Directions with a palette close to a ruled-out color are rejected, and renders and the test matrix use only the allowed appearances.

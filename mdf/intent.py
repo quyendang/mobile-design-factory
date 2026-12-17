@@ -75,7 +75,7 @@ def prefer(home, s, data):
     refs = {r["id"] for r in get(home, s, "references.json")}
     pairs = data.get("pairs") if isinstance(data, dict) else None
     require(isinstance(pairs, list) and len(pairs) >= MIN_PAIRS, f"ask the user at least {MIN_PAIRS} pairs, or record skipped")
-    score, seen = {}, set()
+    score, seen, out = {}, set(), []
     for p in pairs:
         require(isinstance(p, dict) and set(p) <= {"a", "b", "choice", "note"} and {"a", "b", "choice"} <= set(p),
                 "each pair is {a, b, choice, note?}")
@@ -83,12 +83,16 @@ def prefer(home, s, data):
         require(a in refs and b in refs and a != b, "pairs use two different reference IDs")
         require(frozenset((a, b)) not in seen, "duplicate pair")
         seen.add(frozenset((a, b)))
+        # The skill asks for a | b | none; a reference ID is accepted too. Store the chosen ID.
+        p = dict(p, choice={"a": a, "b": b}.get(p["choice"], p["choice"]))
         require(p["choice"] in (a, b, "none"), "choice is a, b or none")
+        out.append(p)
         require(isinstance(p.get("note", ""), str), "note is text")
         if p["choice"] != "none":
             loser = b if p["choice"] == a else a
             score[p["choice"]] = score.get(p["choice"], 0) + 1
             score[loser] = score.get(loser, 0) - 1
+    pairs = out
     put(home, s, PAIRS, dict(pairs=pairs, preferred=sorted(k for k, v in score.items() if v > 0),
                              rejected=sorted(k for k, v in score.items() if v < 0),
                              notes=[p["note"] for p in pairs if p.get("note", "").strip()], at=stamp()))

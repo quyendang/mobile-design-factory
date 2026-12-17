@@ -5,7 +5,7 @@ description: Use Mobile Design Factory (MDF) for native SwiftUI or Android Kotli
 
 # Mobile Design Factory
 
-Use the local MDF CLI in the target directory. Run `mdf --version` first. If absent or older than 1.1.0-dev.21, report the missing CLI or incompatible version. Do not install or modify host settings automatically.
+Use the local MDF CLI in the target directory. Run `mdf --version` first. If absent or older than 1.1.0-dev.22, report the missing CLI or incompatible version. Do not install or modify host settings automatically.
 
 ## Product identity
 
