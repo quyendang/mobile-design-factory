@@ -380,8 +380,8 @@ def execute(a,db,home,root):
             else:
                 s["memoryDecision"]="skip"
             if a.handoff:
-                put(home,s,"handoff.json",dict(approval=s["approvals"][-1],framework=s["framework"],
-                    assets={k:v["sha256"] for k,v in s["artifacts"].items() if k.startswith(f"v{s['version']}-")}))
+                from . import handoff
+                extra["implementationSpec"]=handoff.build(home,s)
                 s["handoff"]=True
             s.update(phase="done",status="completed")
         elif command=="variant":

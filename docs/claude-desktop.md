@@ -4,14 +4,14 @@ Use a local coding session that can open a folder, read project skills and run s
 
 ## Prepare the folder
 
-For 1.1.0-dev.17, run these commands from the source checkout. If you already have the versioned folder, go to **Open the starter**.
+For 1.1.0-dev.18, run these commands from the source checkout. If you already have the versioned folder, go to **Open the starter**.
 
 ```sh
 python3 scripts/package.py
 python3 scripts/desktop.py
 ```
 
-This creates a versioned folder such as `MDF-Desktop-1.1.0-dev.17/` with a launcher, CLI, project skill, Trails and Tasks. It refuses to replace an existing folder. You can pass a fresh destination to `scripts/desktop.py`.
+This creates a versioned folder such as `MDF-Desktop-1.1.0-dev.18/` with a launcher, CLI, project skill, Trails and Tasks. It refuses to replace an existing folder. You can pass a fresh destination to `scripts/desktop.py`.
 
 ## Open the starter
 

@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.0-dev.18 · Development preview
+
+- `mdf finish --handoff` now writes `implementation-spec.md`: the selected concept, visual direction, product identity, consistency rules, tokens, controls, journey and absolute paths to the approved lab source and screenshots, with implementation rules and a side-by-side screenshot check. `handoff.json` keeps its existing fields and adds `spec`, `source`, `screenshots` and `files`.
+- The skill gains an implementation section, so production code follows the approved design: read the spec and lab source first, map each lab control to a project component and compare real screens with approved captures before reporting a match.
+
 ## 1.1.0-dev.17 · Development preview
 
 - Explore multiple SwiftUI and Jetpack Compose directions, check product identity across screens and review native runtime captures.
