@@ -1,6 +1,6 @@
 ![Mobile Design Factory — native prototypes with SwiftUI and Jetpack Compose](docs/images/cover.png)
 
-# Mobile Design Factory · 1.1.0-dev.23
+# Mobile Design Factory · 1.1.0-dev.24
 
 **Explore several ways to solve a mobile UX problem, then run the strongest idea as a native app.** MDF connects Codex or Claude Code to a local CLI, an interactive review workspace and isolated SwiftUI and Jetpack Compose labs.
 
@@ -42,7 +42,7 @@ On systems without the macOS `open` command, open `reports/Concepts.html` in a b
 
 ## Install for your AI host
 
-For **1.1.0-dev.23**, build from this checkout with `python3 scripts/package.py`. The stable release linked above contains 1.0.1. Make sure each selected host CLI is on your PATH. For a first installation, run the following.
+For **1.1.0-dev.24**, build from this checkout with `python3 scripts/package.py`. The stable release linked above contains 1.0.1. Make sure each selected host CLI is on your PATH. For a first installation, run the following.
 
 ```sh
 python3 scripts/install.py install --host codex
@@ -54,7 +54,7 @@ mdf doctor
 
 To upgrade an existing installation, use `python3 scripts/install.py update --host both` after packaging. Select just the host you installed if you use only one. Restart the host and start a fresh session. Ask Codex to use **mdf:mdf-design** or invoke **/mdf:design** in Claude Code.
 
-For Claude Desktop, run `python3 scripts/desktop.py` and open **MDF-Desktop-1.1.0-dev.23** in a local Code session. Use **/mdf-design**. [Desktop setup](docs/claude-desktop.md)
+For Claude Desktop, run `python3 scripts/desktop.py` and open **MDF-Desktop-1.1.0-dev.24** in a local Code session. Use **/mdf-design**. [Desktop setup](docs/claude-desktop.md)
 
 The host supplies reasoning and vision. MDF has no separate AI key. Host plans, research services and their usage limits still apply.
 

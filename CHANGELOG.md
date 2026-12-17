@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.0-dev.24 · Development preview
+
+- The visual critic treats a borrowed paper object (receipt, ticket, ledger, stamp card, notebook rules, or serif type on warm paper with one muted accent) as a model habit, credited only when it makes the task faster to read. Native system structure no longer counts as missing identity: identity comes from the product's own content, wording and data encoding.
+- When recommending a direction, the critic ranks first by how fast each task screen answers its question, then by visual finish, with identity breaking ties.
+- The agent presents directions in rendered order without a "recommended" label, and gives the critic's pick last as one reviewer's opinion, with the `mdf calibration` agreement rate.
+- `research-plan.json` adds a `crafted` query: search Mobbin for screens solving a similar interaction in Fi, Gentler Streak, Withings Health Mate, Alan, Tiimo, Fiverr, Meetup, Corner, Future Pro, Structured, Brainly, Apple Books, Crumbl Cookies, WhatsApp, Bevel, Apple Maps, Luma and AllTrails. It is a suggestion, not a gate.
+
 ## 1.1.0-dev.23 · Development preview
 
 - Each reference records `domain`: `direct` (the same kind of product), `adjacent` (another kind solving the same interaction) or `outside` (an unrelated field whose objects, rituals or materials suit the product, such as tickets, menus, field notes or games).

@@ -11,6 +11,10 @@ DOMAINS=[
     ({"task","reminder","quá hạn","deadline","công việc"},"task manager","reschedule overdue item","calendar agenda")
 ]
 
+# Well-crafted apps the user asked to consult on Mobbin, whatever the product category.
+CRAFTED=("Fi","Gentler Streak","Withings Health Mate","Alan","Tiimo","Fiverr","Meetup","Corner","Future Pro","Structured",
+         "Brainly","Apple Books","Crumbl Cookies","WhatsApp","Bevel","Apple Maps","Luma","AllTrails")
+
 
 def strategy(home,s):
     opts=s["options"]
@@ -26,7 +30,9 @@ def strategy(home,s):
         dict(domain="adjacent",query=f"{platform} {adjacent} interaction screenshots"),
         dict(domain="platform",query=f"{platform} accessibility {pattern} design guidance"),
         dict(domain="outside",query="Choose two or three fields unrelated to "+kind+" whose objects, rituals or materials suit this product, "
-             "then search their screens. Record why each fits.")],
+             "then search their screens. Record why each fits."),
+        dict(domain="crafted",apps=list(CRAFTED),query="Also search these apps on Mobbin for screens that solve a similar interaction, "
+             "and keep those that fit. Label each kept reference direct, adjacent or outside like any other.")],
         vision=["layout","type hierarchy","color and contrast","spacing","action","uncertainty"],
         targetRange=[1,5] if opts["mode"]=="quick" else [20,40],
         privacy="Generic queries only. Do not upload source, local screenshots, or private brief.")
