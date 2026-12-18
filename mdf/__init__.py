@@ -1,1 +1,1 @@
-VERSION = "1.1.0-dev.27"
+VERSION = "1.1.0-dev.28"

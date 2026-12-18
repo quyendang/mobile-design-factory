@@ -8,7 +8,7 @@ MDF giúp bạn thử nhiều cách hoàn thành cùng một tác vụ, chọn p
 
 [Xem 16 concept thắng hoặc đồng hạng](winners.md). Điểm là trung bình các màn trong từng lượt chấm mù của một người. Điểm bản sắc được tính riêng.
 
-Để dùng 1.1.0-dev.27, mở Terminal tại thư mục mã nguồn, dùng Python 3.12 trở lên có SQLite FTS5 và chạy `python3 scripts/package.py`. Nếu đã cài cả hai plugin, dùng `python3 scripts/install.py update --host both`. Với Claude Desktop, chạy `python3 scripts/desktop.py` rồi mở thư mục MDF-Desktop-1.1.0-dev.27 trong phiên Code Local.
+Để dùng 1.1.0-dev.28, mở Terminal tại thư mục mã nguồn, dùng Python 3.12 trở lên có SQLite FTS5 và chạy `python3 scripts/package.py`. Nếu đã cài cả hai plugin, dùng `python3 scripts/install.py update --host both`. Với Claude Desktop, chạy `python3 scripts/desktop.py` rồi mở thư mục MDF-Desktop-1.1.0-dev.28 trong phiên Code Local.
 
 ```sh
 python3 scripts/studies.py

@@ -404,6 +404,7 @@ def execute(a,db,home,root):
                 from . import handoff
                 extra.update(handoff.approved(home,s,root))
             s.update(phase="done",status="completed")
+            extra["simulatorsRemoved"]=len(native.cleanup(s["runId"]))
         elif command=="variant":
             native.variant(home,s)
         elif command=="prototype":

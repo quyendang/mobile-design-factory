@@ -227,6 +227,35 @@ def read_shots(base,manifest,route,device):
     return shots
 
 
+def release(device):
+    """Shut down and delete one dedicated MDF simulator. Returns False if it is still there."""
+    for op in ("shutdown","delete"):
+        try:
+            subprocess.run(["/usr/bin/xcrun","simctl",op,device],capture_output=True,timeout=60,stdin=subprocess.DEVNULL)
+        except (OSError,subprocess.TimeoutExpired):
+            return False
+    return device not in mdf_simulators("")
+
+
+def mdf_simulators(run):
+    """UDIDs of simulators MDF created for this run (all MDF simulators when run is empty)."""
+    try:
+        out=subprocess.run(["/usr/bin/xcrun","simctl","list","devices","--json"],capture_output=True,timeout=60,
+                           stdin=subprocess.DEVNULL).stdout
+        devices=json.loads(out or b"{}").get("devices",{})
+    except (OSError,subprocess.TimeoutExpired,ValueError):
+        return []
+    prefix="MDF-"+run[:12]+"-" if run else "MDF-"
+    return [d["udid"] for group in devices.values() for d in group
+            if d.get("name","").startswith(prefix) and re.fullmatch("[A-F0-9-]{36}",d.get("udid",""))]
+
+
+def cleanup(run):
+    """Remove every simulator left by a run, including ones from a render that was interrupted."""
+    require(re.fullmatch("[A-Za-z0-9-]{12,}",run or ""),"invalid run")
+    return [d for d in mdf_simulators(run) if release(d)]
+
+
 def render(home,s,args):
     require(s["phase"]=="render" and s["framework"]=="SwiftUI","generate a SwiftUI lab first")
     require(f'v{s["version"]}-test-path.json' in s["artifacts"],"regenerate legacy lab with rerun prototype")
@@ -311,11 +340,8 @@ def render(home,s,args):
     except (OSError,subprocess.TimeoutExpired,ValueError,KeyError,TypeError) as exc:
         s.update(status="failed",blockers=[str(exc)])
     finally:
-        if device and re.fullmatch("[A-F0-9-]{36}",device):
-            try:
-                sim("shutdown",device)
-            except (ValueError,OSError,subprocess.TimeoutExpired):
-                log.append("Check dedicated simulator shutdown")
+        if device and re.fullmatch("[A-F0-9-]{36}",device) and not release(device):
+            log.append("Check dedicated simulator removal")
         put(home,s,prefix+"build.log","\n".join(log).replace(str(Path.home()),"~"))
 
 

@@ -1,3 +1,9 @@
+# 1.1.0-dev.28 · Dọn máy ảo sau khi dùng
+
+- Mỗi lần render iOS, MDF tạo một simulator riêng tên `MDF-<run>-<máy>`. Trước đây MDF chỉ tắt nó sau khi chụp nên mỗi run để lại một máy (khoảng 1–3 GB). Giờ MDF tắt rồi xoá simulator ngay sau mỗi lần render.
+- `mdf finish` xoá mọi simulator còn sót của run đó, kể cả máy từ lần render bị ngắt giữa chừng, và báo số máy đã xoá trong `simulatorsRemoved`. Simulator của run khác và máy của bạn không bị đụng tới.
+- Android: emulator vẫn bị tắt sau mỗi lần chụp. Skill dặn dùng lại một AVD MDF chung thay vì tạo AVD mới cho mỗi dự án.
+
 # 1.1.0-dev.27 · Critic chọn theo điều người dùng muốn mở mỗi ngày
 
 - Bỏ luật xếp hạng "trả lời nhanh nhất, đọc ít nhất, bản sắc chỉ phá hòa". Critic giờ xét vẻ đẹp và độ rõ cùng lúc, ưu tiên một điểm nhấn mang chính câu trả lời (con số chính, việc cần làm trước, cây cần nhận ra) trên bề mặt hoàn thiện, nhẹ.
