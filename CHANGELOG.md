@@ -1,3 +1,33 @@
+# 1.1.0-dev.27 · Critic chọn theo điều người dùng muốn mở mỗi ngày
+
+- Bỏ luật xếp hạng "trả lời nhanh nhất, đọc ít nhất, bản sắc chỉ phá hòa". Critic giờ xét vẻ đẹp và độ rõ cùng lúc, ưu tiên một điểm nhấn mang chính câu trả lời (con số chính, việc cần làm trước, cây cần nhận ra) trên bề mặt hoàn thiện, nhẹ.
+- Sơ đồ hoặc bản đồ chỉ lặp lại nơi chốn mà danh sách đã nêu là trang trí, trừ khi việc là tìm hoặc đi đường. Thước đo cần chú thích mới đọc được là chi phí. Nền tối nặng cho thao tác lướt ban ngày xếp dưới bề mặt sáng rõ ngang bằng.
+- Danh sách trơn trả lời nhanh nhưng giống mọi app tiện ích thua hướng trả lời nhanh ngang mà nhận ra ngay là sản phẩm này. Chữ bị cắt, xuống dòng, khoảng trống là lỗi sửa được, không đủ để xếp hướng mạnh dưới hướng yếu.
+- Chấm lại 4 nhánh S13–S14 (cùng ảnh): critic cũ chọn đúng hướng người dùng chấm cao nhất 1/4, hạng trung bình 2,25/3; critic mới 2/4, hạng trung bình 1,75/3. Luật viết sau khi đã biết điểm nên đây là kết quả trong mẫu; còn trượt S14 dev.24 (vẫn chọn focus nền tối).
+
+# 1.1.0-dev.26 · Sáng tạo có giới hạn rõ ràng
+
+Điều tra 4 agent (2 Claude, 2 Codex) cho thấy điểm S13 thấp vì: benchmark chấm bản nháp thay cho bản hoàn thiện, MDF chọn một ý tưởng UX trước rồi chỉ đổi giao diện quanh nó, luật giấy tờ tăng (SKILL.md 561 → 2.577 từ), hạn ngạch gu biến gu thành phụ kiện, và luật research mâu thuẫn với critic. Dev.26 giữ luật bảo vệ kết quả, hạ luật giấy tờ thành gợi ý. Run cũ giữ luật cũ (`creativePolicy`).
+
+- Luật cứng giữ nguyên: dựng thật và qua hành trình, ràng buộc của bạn, ba hướng khác nhau trên ảnh, tham chiếu có nguồn, bạn chọn hướng, component đúng nền tảng, khả năng tiếp cận cơ bản.
+- Gu là nguồn ý tưởng, không còn hạn ngạch "theo ít nhất 2 đặc điểm". Hướng nào dùng đặc điểm thì nói nó giúp màn hình rõ hơn ở đâu; hướng có thể bỏ qua gu.
+- Android phải khác bố cục thật: `platforms.android.differs` nêu ít nhất một khác biệt bố cục hoặc điều hướng so với iOS. Bảng component chỉ khai vai trò có trên màn. Critic coi Android giữ nguyên bố cục iOS chỉ đổi component là bản sao.
+- Ba hướng được xuất phát từ các concept UX khác nhau (`concept` trong mỗi hướng); chọn hướng nào thì dựng concept của hướng đó.
+- Mỗi hướng (và mỗi nền tảng) được dựng lại một lần sau khi xem ảnh, trước bước so sánh.
+- `basis` chỉ bắt buộc domain và personality. Route bản sắc là điểm xuất phát, ảnh dựng được phép đổi nó. Tỉ lệ tham chiếu khác chủ đề thành khuyến khích.
+- Minh họa có chức năng (cây để nhận ra cây, món ăn để chọn) được khuyến khích; critic tính nó là bản sắc. Cảnh báo màu và luật critic chấp nhận màu mà chủ đề sản phẩm giải thích (app cây có thể xanh lá). Research và critic cùng một quan điểm về ẩn dụ: chỉ dùng khi giúp đọc nhanh hơn.
+
+# 1.1.0-dev.25 · Gu chung, hai nền tảng, Review Studio mới
+
+- Gu dùng chung cho mọi dự án ở `taste.json` trong MDF_HOME (`.mdf/taste.json` của dự án hoặc MDF_TASTE_FILE vẫn ghi đè). Lệnh mới `mdf taste show|save|confirm`. Agent khảo sát 4–5 màn Mobbin của mọi app bạn thích, không lọc theo chủ đề, rút ra đặc điểm lặp lại ở ít nhất 3 app (kèm link). Đặc điểm chỉ có hiệu lực khi bạn xác nhận.
+- Với đặc điểm đã xác nhận, mọi hướng phải khai `taste`: theo ít nhất hai đặc điểm, hoặc nói rõ vì sao khác gu; tất cả trừ một hướng phải theo gu. Critic không thấy gu.
+- Bỏ danh sách 18 app cố định trong `research-plan.json`; app cùng chủ đề vẫn đến từ bước research như dev.23.
+- Mặc định thiết kế cả iOS và Android cho app mới hoặc dự án có cả hai (`--platforms ios` để giới hạn). Mỗi hướng có lớp chung (nội dung, cấu trúc, mã hóa dữ liệu, câu chữ, màu thương hiệu) và lớp riêng từng nền tảng (điều hướng, chữ, icon, bề mặt, chuyển động), cùng bảng vai trò → component cho từng control. CLI từ chối dùng component của nền tảng này cho nền tảng kia (ví dụ thanh tab Liquid Glass trên Android) và kiểm tra component đã khai có trong mã đã dựng.
+- Mỗi hướng dựng SwiftUI trên iOS rồi Compose trên Android (`--direction ID@android`), cùng hành trình. Critic chấm thêm `platformFit`: hợp iOS, hợp Material 3, có còn là một sản phẩm. `render --os` thêm 27.0.
+- Duyệt một lần cho cả hai: implementation-spec có phần Android riêng (mã Compose, ảnh, bảng component), quy tắc trong CLAUDE.md/AGENTS.md dặn không chép màn hình của nền tảng này sang nền tảng kia.
+- Review Studio thiết kế lại: nền trung tính, sáng/tối (theo hệ thống hoặc nút ◐), ảnh là trung tâm. Tab mới "Chọn hướng": mỗi hướng một hàng, các màn iOS và Android đặt cạnh nhau, thanh trượt cỡ ảnh, so sánh 2 hướng, bấm ảnh để phóng to, ý kiến critic thu gọn ở cuối, nút "Chọn hướng này" ghi lựa chọn đúng run và revision. `mdf review` tự mở trình duyệt (`--no-open` để chỉ in link).
+- Giới hạn: Android được kiểm ở bước dựng hướng; prototype đầy đủ và vòng QA cuối vẫn chạy trên iOS.
+
 # Release notes
 
 ## 1.1.0-dev.24 · Development preview

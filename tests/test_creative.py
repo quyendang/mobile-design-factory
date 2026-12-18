@@ -199,8 +199,19 @@ class Exploration(TestCase):
         no_refs[1]["refs"] = ["ghost"]
         self.run_cli("directions", data={"directions": no_refs}, fail=True)
         self.run_cli("directions", data={"directions": [dict(x,screens=["start"]) for x in real]}, fail=True)
+        url = "https://mobbin.com/screens/00b6daa3-72b9-48bd-900c-32b17058bb8b"
+        apps = ["Fi", "Tiimo", "Bevel"]
+        (self.home/"taste.json").write_text(json.dumps(dict(schemaVersion=1, likedApps=apps, traits=[
+            dict(id=i, axis="typography", trait=i, status="confirmed", sources=[dict(app=a, url=url) for a in apps])
+            for i in ("numerals", "calm")])))
+        ghost = [dict(real[0], taste=dict(follows=["ghost"], how="x"))] + real[1:]
+        self.run_cli("directions", data={"directions": ghost}, fail=True)  # only confirmed traits
+        self.run_cli("directions", data={"directions": [dict(real[0], concept="nope")] + real[1:]}, fail=True)
+        follows = dict(follows=["numerals"], how="rounded numerals make the count readable at a glance")
+        real = [dict(real[0], taste=follows)] + real[1:]  # taste is optional: no quota
         s = self.run_cli("directions", data={"directions": real})
         self.assertEqual(s["workflow"]["next"], "prototype --engine creative --direction calm")
+        (self.home/"taste.json").unlink()
         self.assertEqual([w["direction"] for w in s["neutrality"] if w["kind"] == "model-default"], ["map"])
         self.run_cli("prototype", "--engine", "creative", data=SAMPLE, fail=True)  # must name the direction
         bad = copy.deepcopy(SAMPLE)  # captures saved-garden, outside the direction's screens
@@ -223,6 +234,10 @@ class Exploration(TestCase):
             s = self.rendered()
         self.assertEqual((s["phase"], s["status"]), ("direction", "pending"))
         self.assertEqual(self.run_cli("status")["workflow"]["next"], "compare")
+        self.run_cli("prototype", "--engine", "creative", "--direction", "calm", data=small)  # one rebuild
+        s = self.rendered()
+        self.assertEqual((s["phase"], s["exploration"]["revised"]), ("direction", {"calm": 1}))
+        self.run_cli("prototype", "--engine", "creative", "--direction", "calm", data=small, fail=True)
         self.run_cli("direction","--choose","map","--reason","early",fail=True)
         p = self.run_cli("compare","--packet")
         self.assertEqual(set(p),{"run","brief","platform","frames"})

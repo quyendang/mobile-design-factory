@@ -42,7 +42,12 @@ class ProductIdentity(TestCase):
             d["basis"]["personality"] = p["personality"]
             items.append(d)
         self.run_cli("directions",data=dict(directions=[dict(items[0],id="other")]+items[1:]),fail=True)
-        self.run_cli("directions",data=dict(directions=[dict(items[0],axes=dict(items[0]["axes"],imagery="none"))]+items[1:]),fail=True)
+        moved = [dict(items[0],axes=dict(items[0]["axes"],imagery="none"))]+items[1:]
+        state = dict(artifacts={identity.FILE: True}, creativePolicy=0)
+        from unittest import mock
+        with mock.patch.object(identity, "get", return_value=data), self.assertRaises(ValueError):
+            identity.match(None, state, moved)  # runs before dev.26 keep the route verbatim
+        self.run_cli("directions",data=dict(directions=moved))  # creative runs may move the route
         self.run_cli("directions",data=dict(directions=items))
         s = self.run_cli("rerun","selection")
         self.assertNotIn(identity.FILE,s["artifacts"])

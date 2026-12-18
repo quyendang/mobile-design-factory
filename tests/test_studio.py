@@ -73,3 +73,11 @@ class Decisions(TestCase):
             self.assertIn('"live": false',page)
             with self.assertRaises(ValueError):
                 studio.page(self.home,db,self.s["projectId"],True,other["runId"])
+
+    def test_direction_choice_needs_direction_phase(self):
+        with self.assertRaises(ValueError):
+            self.post(action="direction",direction="calm",note="đẹp")
+        with closing(storage.connect(self.home)) as db:
+            html=studio.page(self.home,db,self.s["projectId"],True)
+        self.assertIn("Chọn hướng này",html)
+        self.assertIn("data-theme",html)

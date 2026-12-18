@@ -79,6 +79,8 @@ def match(home, s, items):
     plans = get(home, s, FILE)["routes"]
     require({p["id"] for p in plans} == {d["id"] for d in items}, "use the identity route IDs")
     for d in items:
+        if s.get("creativePolicy", 0) >= 1:
+            continue  # the route is a starting point; renders may move it
         plan = next(p for p in plans if p["id"] == d["id"])
         for axis in ("composition", "typography", "imagery"):
             require(d["axes"][axis] == plan[axis], f"keep identity {axis} for {d['id']}")

@@ -150,8 +150,8 @@ def domains(s, refs, mappings):
         return
     for r in refs:
         require(r.get("domain") in DOMAINS, "label each reference domain: direct, adjacent or outside")
-    if s["options"]["mode"] == "quick":
-        return
+    if s["options"]["mode"] == "quick" or s.get("creativePolicy", 0) >= 1:
+        return  # creative runs: labels only; the mix is a suggestion
     other = [r["id"] for r in refs if r["domain"] != "direct"]
     outside = {r["id"] for r in refs if r["domain"] == "outside"}
     require(len(other) >= MIN_OTHER * len(refs), "at least 30% of references must come from adjacent or outside domains")

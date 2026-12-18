@@ -60,6 +60,7 @@ def build(home, s):
         _block("Controls (lab id → implementation)", controls),
         _block("Journey", _load(home, s, prefix + "journey.json") or _load(home, s, prefix + "test-path.json")),
         _block("Principle applications", (_load(home, s, prefix + "mapping.json") or {}).get("applications")),
+        *android(home, s, direction, files),
     ]
     put(home, s, SPEC, "\n".join(lines))
     files[SPEC] = str(home / s["artifacts"][SPEC]["path"])
@@ -68,6 +69,26 @@ def build(home, s):
                                       spec=files[SPEC], source=files.get(source), screenshots=[files[k] for k in shots],
                                       files=files))
     return files[SPEC]
+
+
+def android(home, s, direction, files):
+    """Two-platform runs: the Android render of the chosen direction is the Android contract.
+    The iOS sections above stay the iOS contract; shared content, data encoding, copy and palette apply to both."""
+    # ponytail: Android is checked at the direction render, not by a full Android prototype QA loop; add one if
+    # Android drifts from the approved screens in practice.
+    v = (direction or {}).get("androidVersion")
+    if not v:
+        return []
+    prefix = f"v{v}-"
+    names = sorted(k for k in s["artifacts"] if k.startswith(prefix))
+    files.update({k: str(home / s["artifacts"][k]["path"]) for k in names})
+    rows = [f"| {r['role']} | {r['ios']} | {r['android']} | {r['reason']} |" for r in direction.get("components", [])]
+    return ["## Android (Jetpack Compose)\n",
+            "Implement Android from these files, not by porting the iOS screens. Keep the shared layer "
+            "(content, information structure, data encoding, copy, brand palette) and use the Android choices below.\n",
+            *[f"- `{k}`: `{files[k]}`" for k in names], "",
+            _block("Platform idiom", direction.get("platforms")),
+            "| Role | iOS | Android | Reason |\n|---|---|---|---|\n" + "\n".join(rows) + "\n" if rows else ""]
 
 
 START, END = "<!-- mdf:handoff start -->", "<!-- mdf:handoff end -->"
@@ -81,7 +102,7 @@ def rules(s, spec):
 
 An MDF design for this project was approved (run {s['runId']}, revision {a.get('revision')}, concept {s.get('selected')}).
 Whenever you implement or change the screens it covers, follow `{spec}`:
-1. Read the spec in full, then the lab source and every approved screenshot it lists. Re-read them after context compaction.
+1. Read the spec in full, then the lab source and every approved screenshot it lists. Re-read them after context compaction. For Android code use the spec's Android section and its Compose source; for iOS code use the rest. Never port one platform's screens to the other.
 2. Keep layout, hierarchy, spacing, typography, colors, controls and copy. Adapt only data, navigation and architecture.
 3. Before coding, show a table mapping each lab control to a project component, with the reason for any deviation.
 4. After coding, capture the real screens in the same theme, font and locale, compare them side by side with the approved screenshots, fix differences and report the remaining ones.

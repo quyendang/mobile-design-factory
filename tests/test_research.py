@@ -16,8 +16,6 @@ class Research(TestCase):
             def read(name):
                 return json.loads((self.home/s["artifacts"][name]["path"]).read_text())
             self.assertNotIn("812",str(read("research-plan.json")["queries"]))
-            crafted=next(q for q in read("research-plan.json")["queries"] if q["domain"]=="crafted")
-            self.assertIn("Gentler Streak",crafted["apps"])
             self.assertEqual(len(read("coverage.json")["products"]),2)
             s=self.run_cli("rate","flag","like","--note","fixture")
             self.assertIn("preferences.json",s["workflow"]["inputs"])

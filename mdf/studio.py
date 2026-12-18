@@ -35,7 +35,11 @@ def decide(home,db,root,req):
     require(req["run"]==s["runId"] and req["revision"]==s["revision"],"stale run")
     action=req.get("action","feedback")
     require(s["status"] not in ("paused","cancelled","failed"),"inactive")
-    if action=="resolve":
+    if action=="direction":
+        from . import explore
+        require(isinstance(req.get("note"),str) and 0<len(req["note"].strip())<=4000,"missing reason")
+        explore.choose(home,s,req["direction"],req["note"],method="approve",db=db)
+    elif action=="resolve":
         item=next((x for x in s.get("feedback",[]) if x["id"]==req["id"]),None)
         require(item and not item.get("resolved"),"unknown comment")
         item["resolved"]=stamp()

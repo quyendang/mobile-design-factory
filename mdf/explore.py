@@ -2,7 +2,7 @@
 rendered natively before the full prototype. Each direction is one creative version."""
 from .design import fields, identifier, require
 from .storage import get, put, stamp
-from . import surfaces, diversity, selection
+from . import surfaces, diversity, selection, platforms
 from .intent import user_decides
 import colorsys
 import json
@@ -14,6 +14,8 @@ MIN_DIFF = 3
 
 
 BASIS = "domain audience context personality color"
+# Creative runs (1.1.0-dev.26): the idea and its fit, in a few sentences. The other fields stay optional.
+CREATIVE_BASIS = "domain personality"
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 # ponytail: naive hue buckets for palettes models reach for without a brief. A warning, not a ban;
 # upgrade to measured cross-model statistics if the benchmark shows other habits.
@@ -56,7 +58,8 @@ def neutrality(db, s, items):
             for family, lo, hi, lmin, lmax in MODEL_DEFAULTS:
                 if lo <= h <= hi and lmin <= l <= lmax and sat > .25:
                     warnings.append(dict(kind="model-default", direction=d["id"],
-                        note=f"{family} accent without a color request in the brief: justify it in basis.color from the product, not habit"))
+                        note=f"{family} accent without a color request in the brief: keep it when the product itself explains it "
+                             "(a plant app may be green); otherwise it is a model habit"))
     accents = [d["palette"]["accent"] for d in items]
     if len(items) > 1 and all(hue_gap(hls(a)[0], hls(accents[0])[0]) < 25 for a in accents):
         warnings.append(dict(kind="same-hue", note="every direction uses one hue family; explore color from the brief too"))
@@ -101,16 +104,15 @@ def remember(db, s, d):
                d["palette"]["accent"], json.dumps(data, ensure_ascii=False), stamp()))
 
 
-def submit(home, s, data, expected, db=None):
+def submit(home, s, data, expected, db=None, traits=frozenset()):
     require(s["phase"] == "prototype" and "chosenDirection" not in s and not (s.get("exploration") or {}).get("rendered"),
             "explore directions after selecting a concept and before the full prototype")
     from . import intent
     intent.gate_visual(s)
     items = data.get("directions") if isinstance(data, dict) else None
     require(isinstance(items, list) and len(items) == expected, f"submit {expected} directions for this mode")
-    flow = next(c for c in get(home, s, "concepts.json") if c["id"] == s["selected"])
+    concepts = {c["id"]: c for c in get(home, s, "concepts.json")}
     from . import identity
-    known, required, minimum = identity.task_screens(flow)
     refs = {r["id"] for r in get(home, s, "references.json")}
     seen = set()
     individual = expected > 1 and s["options"].get("individual_review")
@@ -121,8 +123,9 @@ def submit(home, s, data, expected, db=None):
         seen.add(d["id"])
         require(isinstance(d.get("axes"), dict) and d["axes"].keys() == set(AXES), "describe every axis: " + ", ".join(AXES))
         fields(d["axes"], " ".join(AXES))
-        require(isinstance(d.get("basis"), dict), d["id"] + ": basis explains the direction from " + BASIS)
-        fields(d["basis"], BASIS)
+        creative = s.get("creativePolicy", 0) >= 1
+        require(isinstance(d.get("basis"), dict), d["id"] + ": basis explains the direction from " + (CREATIVE_BASIS if creative else BASIS))
+        fields(d["basis"], CREATIVE_BASIS if creative else BASIS)
         require(isinstance(d.get("refs"), list) and d["refs"] and set(d["refs"]) <= refs,
                 d["id"] + ": cite the references from the same domain that ground it")
         pal = d.get("palette")
@@ -131,14 +134,29 @@ def submit(home, s, data, expected, db=None):
                 d["id"] + ": palette is role -> #RRGGBB with an accent")
         if individual:
             diversity.validate_plan(d)
+        if platforms.dual(s):
+            platforms.validate(d)
         if intent.active(s):
             fields(d["basis"], "preference")
             intent.check_palette(s, pal, d["id"])
+        concept = d.get("concept", s["selected"])
+        require(concept == s["selected"] or (s.get("creativePolicy", 0) >= 1 and concept in concepts),
+                d["id"] + ": concept is one of the generated concepts")
+        known, required, minimum = identity.task_screens(concepts[concept])
         screens = d.get("screens")
         require(isinstance(screens, list) and all(isinstance(x, str) for x in screens)
                 and len(screens) >= minimum and len(set(screens)) == len(screens)
                 and set(required) <= set(screens) <= known and set(screens) == set(items[0]["screens"]),
                 "use the same distinct task screens for every direction, including " + ", ".join(sorted(required)))
+    # Taste is a source of ideas, never a quota (1.1.0-dev.26). A direction that cites a trait says what it does for the task.
+    for d in items:
+        choice = d.get("taste")
+        if choice is None:
+            continue
+        require(isinstance(choice, dict) and isinstance(choice.get("follows"), list) and choice["follows"]
+                and set(choice["follows"]) <= traits,
+                d["id"] + ": taste is {follows: [confirmed trait ids], how}; confirmed: " + (", ".join(sorted(traits)) or "none"))
+        fields(choice, "how")
     identity.match(home, s, items)
     pairs = []
     for i, a in enumerate(items):
@@ -154,15 +172,25 @@ def submit(home, s, data, expected, db=None):
     s["artifacts"].pop(selection.FILE,None)
     s["artifacts"].pop(selection.FINAL,None)
     put(home, s, "directions.json", dict(directions=items, pairs=pairs, neutrality=warnings, at=stamp()))
-    s["exploration"] = dict(pending=[d["id"] for d in items], rendered={}, reviewPolicy=2 if individual else 1, screens=items[0]["screens"])
+    s["exploration"] = dict(pending=platforms.pending(items, s), rendered={}, platformRendered={}, reviewPolicy=2 if individual else 1, screens=items[0]["screens"])
 
 
 def target(home, s, direction):
     """Called by the creative engine: returns the screens this direction may capture."""
     ex = s.get("exploration")
-    require(ex and direction in ex["pending"], "unknown or already rendered direction")
-    d = next(x for x in get(home, s, "directions.json")["directions"] if x["id"] == direction)
+    require(ex and (direction in ex["pending"] or revisable(s, direction)), "unknown or already rendered direction")
+    base, _ = platforms.split(direction)
+    d = next(x for x in get(home, s, "directions.json")["directions"] if x["id"] == base)
     return set(d["screens"])
+
+
+def revisable(s, key):
+    """Creative runs: after seeing its render, each direction may be rebuilt once before the comparison."""
+    ex = s.get("exploration") or {}
+    base, platform = platforms.split(key)
+    done = (ex.get("platformRendered", {}).get(base, {}).get(platform) if platform else ex.get("rendered", {}).get(key))
+    return (s.get("creativePolicy", 0) >= 1 and done is not None and not ex.get("reviewed")
+            and not ex.get("pending") and ex.get("revised", {}).get(key, 0) < 1)
 
 
 def after_render(s, home):
@@ -174,15 +202,33 @@ def after_render(s, home):
         try:
             frames = captures(home, s, s["version"])
             signature = sorted(f["pixels"] for f in frames.values())
-            require(signature not in ex.get("signatures", {}).values(), "identical direction already rendered")
+            others = [v for k, v in ex.get("signatures", {}).items() if k != s["drafting"]]
+            require(signature not in others, "identical direction already rendered")
         except ValueError as error:
             s.update(phase="prototype", status="failed", blockers=[str(error)])
             s.pop("drafting")
             return
         ex.setdefault("signatures", {})[s["drafting"]] = signature
+    base, platform = platforms.split(s["drafting"])
+    if platforms.dual(s):
+        d = next(x for x in get(home, s, "directions.json")["directions"] if x["id"] == base)
+        prefix = f'v{s["version"]}-'
+        source = prefix + ("MainActivity.kt" if platform else "Lab.swift")
+        try:
+            platforms.check_source(d, platform or "ios", get(home, s, source).decode())
+        except ValueError as error:
+            s.update(phase="prototype", status="failed", blockers=[str(error)])
+            s.pop("drafting")
+            return
     direction = s.pop("drafting")
-    ex["pending"].remove(direction)
-    ex["rendered"][direction] = s["version"]
+    if direction in ex["pending"]:
+        ex["pending"].remove(direction)
+    else:
+        ex.setdefault("revised", {})[direction] = ex.get("revised", {}).get(direction, 0) + 1
+    if platform:
+        ex.setdefault("platformRendered", {}).setdefault(base, {})[platform] = s["version"]
+    else:
+        ex["rendered"][direction] = s["version"]
     done = not ex["pending"]
     s.update(phase="direction" if done else "prototype",
              status="awaiting_approval" if done and not ex.get("reviewPolicy") and user_decides(s) else "pending", blockers=[])
@@ -211,9 +257,13 @@ def choose(home, s, direction, reason, method, db=None):
     critic = record_choice(db, home, s, direction) if method == "approve" else None
     put(home, s, "direction.json", dict(**{k: d[k] for k in ("id", "name", "thesis", "axes", "screens", "basis", "palette")},
                                         version=ex["rendered"][direction], reason=reason, method=method,
+                                        **({k: d[k] for k in ("platforms", "components") if k in d}),
+                                        **({"androidVersion": v} if (v := (ex.get("platformRendered") or {}).get(direction, {}).get("android")) else {}),
                                         **({"criticRecommendation": critic} if critic else {}),
                                         revision=s["revision"]))
     s["chosenDirection"] = dict(id=direction, version=ex["rendered"][direction], method=method)
+    if d.get("concept") and d["concept"] != s["selected"]:
+        s["selected"] = d["concept"]  # the direction came from another concept: build that one
     s.update(phase="prototype", status="pending", blockers=[], directionApproved=True)
 
 
@@ -235,6 +285,7 @@ def pixel_hash(data):
 
 def captures(home, s, version, *, check_pixels=True):
     prefix = f"v{version}-"
+    android = get(home, s, prefix+"system.json").get("platform") == "Jetpack Compose"
     route = get(home, s, prefix+"test-path.json")["screens"]
     require(set(route) == set(s["exploration"]["screens"]), "missing task screen")
     frames = {}
@@ -247,9 +298,9 @@ def captures(home, s, version, *, check_pixels=True):
         digest = s["artifacts"][name]["sha256"]
         expected = dict(screen=screen, step=step, run=s["runId"], project=s["projectId"], concept=s["selected"],
                         variant=prefix, flow="passed", method="native-runtime", sha256=digest,
-                        source=s["artifacts"][prefix+("MainActivity.kt" if s.get("framework")=="Jetpack Compose" else "Lab.swift")]["sha256"])
+                        source=s["artifacts"][prefix+("MainActivity.kt" if android else "Lab.swift")]["sha256"])
         require(all(meta.get(k) == value for k,value in expected.items()), "wrong direction capture "+name)
-        if s.get("framework")=="Jetpack Compose":
+        if android:
             from .evidence import verify_compose
             verify_compose(home,s,prefix,meta,get(home,s,prefix+"build.log"))
         frames[name] = dict(screen=screen, sha256=digest, path=str(home/s["artifacts"][name]["path"]))
@@ -289,7 +340,20 @@ def packet(home, s, *, initial=False):
         locked=get(home,s,selection.FILE)
         require(selection.decision(p,first)==locked,"initial decision changed")
         return selection.duel(p,locked,first["runnerUp"])
+    if platforms.dual(s) and not pending:
+        with_android(home, s, p)
     return p
+
+
+def with_android(home, s, p):
+    """Android frames join the comparison after the iOS-only staging, tagged by platform."""
+    for frame in p["frames"].values():
+        frame["platform"] = "ios"
+    for direction, versions in sorted(s["exploration"].get("platformRendered", {}).items()):
+        for name, frame in captures(home, s, versions["android"], check_pixels=False).items():
+            frame.pop("pixels", None)
+            p["frames"][name] = dict(direction=direction, platform="android", **frame)
+    p["platforms"] = platforms.active(s)
 
 
 def validate_review(home, s, report, *, allow_individual=False, final=False):
@@ -310,6 +374,7 @@ def validate_review(home, s, report, *, allow_individual=False, final=False):
         return p
     fields(report,"recommendation reason")
     require(report["recommendation"] in s["exploration"]["rendered"],"unknown recommendation")
+    platforms.review(s, p, report)
     if p.get("stage")=="comparison":
         diversity.validate_pairs(p,report)
     comparisons = report.get("comparisons")

@@ -106,11 +106,14 @@ def prototype(home,s,changes,steps=None):
 def creative(home,s,data,direction=None,calibrate=None):
     """Agent-written SwiftUI or Compose in the fixed lab. Reuses render, capture, critique and Studio unchanged."""
     from . import sandbox
-    require(s["phase"]=="prototype","select a concept before generating")
+    from . import explore as _explore
+    require(s["phase"]=="prototype" or (s["phase"]=="direction" and direction and _explore.revisable(s,direction)),
+            "select a concept before generating")
     require(isinstance(data,dict) and {"files","journey","controls"}<=data.keys()<={"files","journey","controls","notes","images","applications","consistency"},
             "creative payload is {files, journey, controls}")
     targets={"swiftui":"SwiftUI","compose":"Jetpack Compose"}
-    target=s["options"]["framework"] or next((k for k,v in targets.items() if s["targets"]==[v]),None)
+    from . import platforms
+    target=platforms.framework(s,direction) or s["options"]["framework"] or next((k for k,v in targets.items() if s["targets"]==[v]),None)
     require(target in targets and (targets[target] in s["targets"] or s["classification"]=="greenfield"),
             "select a compatible SwiftUI or Compose target")
     platform=targets[target]
@@ -141,7 +144,11 @@ def creative(home,s,data,direction=None,calibrate=None):
         require(set(s["exploration"]["screens"]) <= set(screens),"full prototype misses reviewed task screens")
     control_source=compose.control_source(src) if android else src
     controls=sandbox.controls(data["controls"],control_source,{r["id"] for r in get(home,s,"references.json")})
-    flow=next(c for c in get(home,s,"concepts.json") if c["id"]==s["selected"])
+    concept=s["selected"]
+    if direction:  # creative runs: a direction may come from another concept
+        concept=next((d.get("concept",concept) for d in get(home,s,"directions.json")["directions"]
+                      if d["id"]==platforms.split(direction)[0]),concept)
+    flow=next(c for c in get(home,s,"concepts.json") if c["id"]==concept)
     applied=research.applications(home,s,data.get("applications",[]),screens,{c["id"] for c in controls})
     if calibrate and applied:
         rules=get(home,s,"design-dna.json")["principles"]

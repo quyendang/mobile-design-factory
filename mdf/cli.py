@@ -32,6 +32,7 @@ def parser():
         q.add_argument("--screen")
         q.add_argument("--count",type=int,choices=range(1,7))
         q.add_argument("--framework",choices=["swiftui","compose"])
+        q.add_argument("--platforms",nargs="+",choices=["ios","android"],help="default: both for a new app or a project with both")
         q.add_argument("--budget",type=int)
         q.add_argument("--rounds",type=int,choices=range(4))
         q.add_argument("--consistency",action="store_true",default=None,help="require cross-screen creative review")
@@ -59,6 +60,9 @@ def parser():
     for name in ("research","references","concepts","combine","constraints","prefer"):
         command(name)
     command("calibration")
+    q=command("taste")
+    q.add_argument("op",choices=["show","save","confirm"],help="save reads {likedApps, traits} on stdin; confirm only on the user's approval")
+    q.add_argument("--ids",nargs="+",help="trait ids, or all")
     q=command("mobbin")
     q.add_argument("operation",choices=["check","skip"],help="Check via the active MCP host, or explicitly skip this research")
     q.add_argument("--result",choices=mobbin.RESULTS,help="Observed MCP result from the active host")
@@ -97,7 +101,7 @@ def parser():
     q.add_argument("--avd-home",type=Path)
     q.add_argument("--avd")
     q.add_argument("--port",type=int,default=5588)
-    q.add_argument("--os",choices=["18.6","27.1"],default="18.6")
+    q.add_argument("--os",choices=["18.6","27.0","27.1"],default="18.6")
     q.add_argument("--device",choices=["iPhone-16-Pro","iPhone-16e","iPhone-Duo"])
     q.add_argument("--theme",choices=["light","dark"],default="light")
     q.add_argument("--locale",choices=["vi_VN","en_US"],default="vi_VN")
@@ -111,6 +115,7 @@ def parser():
     q.add_argument("--kind",choices=["comment","reject","revision"],default="comment")
     q=command("review")
     q.add_argument("--port",type=int,default=0)
+    q.add_argument("--no-open",action="store_true",help="print the link instead of opening the browser")
     command("export").add_argument("--redact",action="store_true")
     command("cache").add_argument("--purge",action="store_true")
     command("backup")
@@ -180,7 +185,7 @@ def execute(a,db,home,root):
             opts.update(s["options"])
         if command not in ("init","analyze"):
             opts["intent"]=command
-        opts.update({k:v for k,v in vars(a).items() if (k in opts or k in ("rounds","seconds","budget","audience","directions","identity","consistency","individual_review","selection_review","finalist_review")) and v is not None})
+        opts.update({k:v for k,v in vars(a).items() if (k in opts or k in ("rounds","seconds","budget","audience","directions","identity","consistency","platforms","individual_review","selection_review","finalist_review")) and v is not None})
         if opts.get("finalist_review"):
             opts["selection_review"]=True
         if opts.get("selection_review"):
@@ -199,7 +204,9 @@ def execute(a,db,home,root):
         if not s or a.new or opts!=s["options"]:
             s=new(pid,opts)
             s["directionPolicy"]=1
-            s["tastePolicy"]=2
+            s["tastePolicy"]=3
+            s["platformPolicy"]=1
+            s["creativePolicy"]=1
         if command=="init" and s["revision"]:
             return s,{}
         if command!="init":
@@ -267,7 +274,7 @@ def execute(a,db,home,root):
         if a.op not in {"delete","export"} and db.execute("SELECT 1 FROM sqlite_master WHERE name='optout'").fetchone() and db.execute("SELECT 1 FROM optout WHERE project=?",(pid,)).fetchone():
             raise ValueError("memory disabled")
         if a.op=="profile":
-            return s,{"memory":taste.profile(root,taste.guidance(db,home,s))}
+            return s,{"memory":taste.profile(root,taste.guidance(db,home,s),home)}
         if a.op=="promote":
             return s,{"memory":taste.promote(db,pid,a.id,a.confirm)}
         if a.scope=="global" and a.op in ("save","edit","import"):
@@ -349,14 +356,15 @@ def execute(a,db,home,root):
             tasks=set()
             if taste.enabled(db,pid):
                 try:
-                    profile=taste.profile(root,[])
+                    profile=taste.profile(root,[],home)
                     tasks={h["task"] for h in profile.get("hypotheses",[])}
                 except (ValueError,OSError):
                     extra["tasteWarning"]="Invalid taste profile, continue without hypotheses."
             identity.submit(home,s,data,workflow.mode(s)["directions"],tasks)
         elif command=="directions":
             from . import explore
-            explore.submit(home,s,design.payload(),s["options"].get("directions") or workflow.MODES[s["options"]["mode"]]["directions"],db)
+            traits=taste.confirmed(root,home) if s.get("tastePolicy",0)>=3 and taste.enabled(db,pid) else set()
+            explore.submit(home,s,design.payload(),s["options"].get("directions") or workflow.MODES[s["options"]["mode"]]["directions"],db,traits)
             extra["neutrality"]=get(home,s,"directions.json")["neutrality"]
         elif command=="direction" and a.choose:
             from . import explore, intent
@@ -448,6 +456,14 @@ def run(a):
         if a.cmd=="calibration":
             from .intent import calibration
             return calibration(db)
+        if a.cmd=="taste":
+            if a.op=="save":
+                return taste.save_traits(root,home,design.payload())
+            if a.op=="confirm":
+                design.require(a.ids,"name the trait ids the user approved, or all")
+                return taste.confirm_traits(root,home,a.ids)
+            path,_=taste.taste_path(root,home)
+            return dict(path=str(path),**taste.profile(root,[],home))
         if a.cmd=="refine":
             state=quality.refine(a,db,home,root)
             return {**state,"home":str(home),"workflow":workflow.describe(state)}
@@ -470,6 +486,9 @@ def run(a):
                 raise ValueError("invalid port")
             with studio.server(home,pid,a.port) as http:
                 print(json.dumps(dict(url=http.url)),flush=True)
+                if not a.no_open:
+                    import webbrowser
+                    webbrowser.open(http.url)
                 try:
                     http.serve_forever()
                 except KeyboardInterrupt:
@@ -484,12 +503,12 @@ def run(a):
                 extra["preferences"]=taste.guidance(db,home,state)
                 if taste.enabled(db,state["projectId"]):
                     try:
-                        profile=taste.profile(root,extra["preferences"])
+                        profile=taste.profile(root,extra["preferences"],home)
                         if any(profile.values()):
                             profile["matchedReferences"]=taste.observed_matches(home,state,profile["likedApps"])
                             extra["taste"]=profile
                     except (ValueError,OSError):
-                        extra["tasteWarning"]="Invalid taste file. Check MDF_TASTE_FILE or .mdf/taste.json."
+                        extra["tasteWarning"]="Invalid taste file. Check MDF_TASTE_FILE, .mdf/taste.json or taste.json in MDF_HOME."
         if a.cmd=="memory" and a.op=="export":
             return {"schemaVersion":1,**extra}
         return {**state,**extra,"home":str(home),"workflow":workflow.describe(state)}
